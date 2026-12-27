@@ -233,3 +233,93 @@ The more specific candidate gap is a deterministic cache-hit contract that separ
 <b>Next falsifiable action.</b> Derive the exact relation between the 2026 Preisach graph metric/grid approximation and the present scalar-play profile metric. Then prove or refute that the proposed $V$-adaptive coefficient counts improve the best known reachable-state encoding under matched metrics. Keep the coupled mechanics theorem separate from the uncoupled scalar-play results.
 
 <b>Status:</b> Literature-positioned preliminary audit; not an exhaustive systematic review and no first-in-literature claim.
+
+
+## 10. Primitive-metric entropy and response bridge (2026-12-27)
+
+**Scope.** Uncoupled scalar play, virgin initial state, finite extrema sequence, final unload to zero, and a threshold density satisfying $0\le\rho(h)\le\rho_{\max}<\infty$. This section concerns a cumulative primitive metric, not profile sup norm and not coupled mechanical projection.
+
+Define
+\[
+A_\alpha(H)=\int_0^H\alpha(h)\,dh,\qquad
+d_P(\alpha,\alpha')=\sup_{H\ge0}|A_\alpha(H)-A_{\alpha'}(H)|.
+\]
+For a density-weighted version, define $d_P^\rho$ by inserting $\rho(h)$ in the integral.
+
+### 10.1 Response bridge — proved
+
+Let
+\[
+Q_\alpha(s)=\int_0^\infty
+\big[(s-\alpha(h)-h)_+-(\alpha(h)-h-s)_+\big]\rho(h)\,dh.
+\]
+For $\alpha_t=(1-t)\alpha+t\alpha'$, the functions
+$u_t=\alpha_t+h$ and $l_t=\alpha_t-h$ are respectively nondecreasing and nonincreasing. Thus the active set
+$\{|s-\alpha_t(h)|>h\}$ is an initial interval up to null sets. Differentiating along the interpolation and applying Fubini gives
+\[
+\frac{d}{dt}Q_{\alpha_t}(s)
+=-\int_0^{H_t(s)}\rho(h)(\alpha'-\alpha)(h)\,dh.
+\]
+Consequently
+\[
+\boxed{\|Q_\alpha-Q_{\alpha'}\|_{\infty,\mathbb R}
+\le d_P^\rho(\alpha,\alpha')
+\le\rho_{\max}d_P(\alpha,\alpha').}
+\]
+The weighted bridge constant is exactly one. Bounded density is sufficient; no lower density bound or restricted query interval is needed for this upper bound.
+
+### 10.2 Conditional primitive covering theorem — proof audit
+
+Reachable-profile inputs:
+- finite piecewise-affine profile with slopes $+1,-1$ on successive nonzero segments and a final zero tail;
+- breakpoint/extremum relation $|c_i-c_{i-1}|=2h_i$;
+- $\sum_i h_i\le V/2$ for input total variation $V$, including the initial and final endpoints;
+- $\alpha(0)=0$ after final unload and $|\alpha(h)|\le h$;
+- zero tail by $H_{\max}\le V$ when the input starts at zero.
+
+The variation budget is the reduced-memory-sequence inequality in equivalent coordinates; it is not a novelty claim.
+
+For a dyadic shell $[a,2a]$, the breakpoint count is $k_a\le V/(2a)$. Two ambient encodings give:
+- breakpoint encoding cost $O((1+V/a)\log(C/\varepsilon))$;
+- curvature-grid encoding, using $A''=\alpha$ and $\operatorname{Lip}(A')\le1$, cost $O((1+a/\sqrt\varepsilon)\log(C/\varepsilon))$.
+
+Use the breakpoint code for $a\gtrsim a_*=\sqrt V\,\varepsilon^{1/4}$ and the curvature grid below that scale. The interval $[0,\sqrt\varepsilon]$ is approximated by $A(H)=0$ with error at most $\varepsilon/2$. Each shell encodes its **absolute** primitive value at its left endpoint; shell centers may jump at boundaries because centers are arbitrary ambient functions. Summing dyadic costs gives
+\[
+\boxed{
+\log N(\varepsilon,\mathcal A_V,d_P)
+\le C\left[
+(1+\sqrt V\,\varepsilon^{-1/4})\log\frac{C_0}{\varepsilon}
++\log^2\frac{C_0}{\varepsilon}
+\right],
+}
+\]
+where $C,C_0$ depend on the fixed model range and conventions. This is a covering theorem with possibly discontinuous, non-reachable centers; it does not reconstruct a physical history.
+
+**Reachability check for the bump packing.** The common prefix is the reachable two-extremum profile
+$\alpha(h)=h$ on $[0,a/2]$, $a-h$ on $[a/2,a]$, followed by the shell pattern. On each shell interval $[x,x+w]$, choose either the positive tent with slopes $(+1,-1)$ or the negative tent with slopes $(-1,+1)$, with zero values at both endpoints. Adjacent intervals are concatenated without zero-length gaps; equal neighboring slopes are merged. The resulting complete profile has alternating nonzero slopes, increasing kink locations, and final zero tail. Its line constants, read from $h=0$ outward, start at $0$ and have successive differences $2h_i$ at the kink locations. Reversing the nonzero line-constant list and appending final input value $0$ gives a finite extrema sequence realizing the profile through the max–min normal form in Section 7. This explicit inverse construction is required; isolated bumps separated by positive-width zero plateaus are not admissible.
+
+For two distinct bit strings, use the end of their first differing interval. Earlier profiles agree and the signed triangular areas differ by exactly $w^2/2$, so
+$d_P\ge w^2/2$. With $mw\asymp a$ and $ma=O(V)$, choosing $w^2\asymp\varepsilon$ gives
+\[
+\log M(\varepsilon,\mathcal A_V,d_P)
+\ge c\sqrt V\,\varepsilon^{-1/4}.
+\]
+Thus the primitive entropy power is $1/4$, matching the upper power up to logarithmic factors, provided the stated finite-extrema inverse construction and endpoint convention are used.
+
+### 10.3 Response consequence and scope
+
+The bridge transfers the primitive upper bound to
+$Q$ in the uniform norm over all real $s$, with scale factor $\rho_{\max}$. A matching response lower bound is separate: the query set must contain the first-difference witnesses $s=a_i+w$, and the density must be bounded below on the construction shell. Without those assumptions, do not claim a response lower exponent.
+
+**Representative warning.** Primitive covering centers are shellwise tables and need not be primitives of reachable profiles. This is sufficient for an entropy upper bound and for a certified primitive-distance acceptance/ABSTAIN test when the distance is actually enclosed. It does not provide a reachable representative, state decoder, or mechanical cache implementation.
+
+### 10.4 Novelty disposition
+
+- Reduced memory sequences, staircase memory curves, and variation control: established prior art.
+- Discretized Preisach memory-state equivalence and state-space reduction: established prior art.
+- General Lipschitz/Sobolev metric entropy: established prior art.
+- Generalized PI operator-model compression: established prior art; distinct object from realized-history compression.
+- The cumulative primitive metric, unit-constant play-response bridge, and variation-adaptive $1/4$ primitive entropy rate: **candidate specialized contribution; priority unverified**. A direct comparison with the 2026 antimonotone-graph metric and its grid approximation is still required.
+- Query-restricted history-fiber certification plus pathwise branch guard for mechanical cache hits: strongest broader candidate, but priority remains unverified.
+
+**Status:** Bridge proved; shell upper-cover argument audited; primitive lower packing conditional on the explicit inverse realization above; no coupled-mechanics or general Preisach claim. No first-in-literature claim.
