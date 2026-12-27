@@ -69,7 +69,7 @@ Do **not** claim these necessary conditions are sufficient for finite-sequence r
 \[
 f(h)\mapsto\max\{\lambda_j-h,\min(f(h),\lambda_j+h)\},
 \]
-followed by final unloading. A necessary-and-sufficient normal form and a packing inside the reachable class remain open.
+followed by final unloading. A necessary-and-sufficient constructive max–min normal form is given in Section 7. A matching packing and the uniform-closure question are resolved in Section 9; an intrinsic membership test without recovering a representing sequence remains open.
 
 ### 4.1 Strict finite-sequence obstruction: no nonzero flat pieces
 
