@@ -73,7 +73,7 @@ class MaskedPeakCommonBranchTests(unittest.TestCase):
         for h in sample_h:
             expected_a = max(F(0), Q - h)
             if h <= mid:
-                expected_b = max(F(0), Q - h) if h <= Q else F(0)
+                expected_b = Q - h
             elif h <= Q + d:
                 expected_b = h - Q - d
             else:
