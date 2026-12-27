@@ -7,6 +7,7 @@ Fail-closed gating over history-dependent plasticity.
 - [Scalar play: uniform sensitivity and threshold-profile regularity](research/scalar-play-threshold-profile.md)
 - [Finite redistribution Neumann gate](research/finite-redistribution-neumann-gate.md)
 - [Primitive-metric cluster encoding audit](research/primitive-cluster-encoding-audit-2026-12-27.md)
+- [Primitive-metric blind spot under a common future branch](research/primitive-metric-common-branch-counterexample-2026-12-27.md)
 
 ## Python reference implementation
 
