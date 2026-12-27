@@ -393,3 +393,54 @@ Accept only if this bound plus separately certified numerical/distance-enclosure
 **Remaining scope restrictions.** Atoms and singular threshold measures; non-virgin initial/tail states; discontinuous loading and jump conventions; and infinite-variation loading remain outside this theorem. Record $V$, $\rho_{\max}$, initial/tail state, density/atom data, and numerical enclosure margins in every certificate. Any unresolved assumption or failed enclosure means ABSTAIN.
 
 **Status:** Retained-breakpoint bound corrected and sharp for finite reversals; continuous-BV inclusion established by closure; second-difference grid code audited; improved primitive entropy upper bound established subject to full shell-accounting formalization; primitive-table response reuse sufficient under bounded-density and pathwise guards; $\sqrt{\log}$ optimality, reachable projection, and operational payoff OPEN.
+
+
+### 2026-12-27 — Primitive entropy: pair-code retirement and segment sigma-delta replacement
+
+**Audit correction.** The pair-compensation proof route is retired. Its residual recurrence and clipping criterion are valid only when each pair length is known to the decoder and preserved exactly. Pair lengths were not encoded; separately quantizing them changes the residual recurrence and can violate the clipping invariant. The short-segment counterexample in the latest audit shows the conflict. Do not cite the pair invariant as a proof of the no-log bound.
+
+**Segment sigma-delta code — encoder invariant.** On a shell, split the profile into pieces with lengths $\ell_i\ge0$, increments $\Delta_i=s_i\ell_i$, $s_i\in\{-1,0,1\}$, and $\sum_i\ell_i=a$. Let the grid spacing be $g=\eta/2$. Initialize $p_0=r_0=0$ and choose
+\[
+\widetilde\ell_i=g\,\operatorname{round}((\ell_i-p_{i-1})/g)_+,
+\qquad
+\widetilde\Delta_i=g\,\operatorname{round}((\Delta_i-r_{i-1})/g).
+\]
+Here $x_+$ clipping is applied only to the length choice; the increment choice is not clipped. Then
+\[
+p_i=p_{i-1}+\widetilde\ell_i-\ell_i,
+\qquad
+r_i=r_{i-1}+\widetilde\Delta_i-\Delta_i
+\]
+satisfy $|p_i|,|r_i|\le g/2=\eta/4$. For length clipping, if $\ell_i-p_{i-1}<0$, then $p_i=p_{i-1}-\ell_i\in[0,g/2]$; otherwise nearest-grid rounding gives the same bound. This is an encoder-side invariant; the decoder receives the quantized lengths and increments and reconstructs their cumulative nodes without needing the true residuals.
+
+**Coding count, conditional on the piece partition being specified by the shell breakpoints.** Quantized nonnegative lengths form a composition with total $O(a/g)$, so their count is at most $\binom{O(a/g)+m}{m}$ and their description length is
+\[
+O\!\left(m\log\left(1+\frac{a}{m\eta}\right)\right).
+\]
+Given the quantized lengths, $|\Delta_i|\le\ell_i$ and the residual bound imply $|\widetilde\Delta_i|\le\widetilde\ell_i+O(\eta)$; hence the increment alphabet per piece has $O(1+\widetilde\ell_i/\eta)$ choices. Jensen gives the same order for the total increment code. With $m\le V/a+O(1)$, $W=a^2/V$, and $\eta=\varepsilon/(C W)$, this yields the proposed large-shell cost
+\[
+O\!\left(\frac Va\left[1+\log\left(\frac{a^4}{V^2\varepsilon}\right)\right]\right),
+\]
+provided block-boundary splits and the finite shell endpoints are included in $m$.
+
+**Approximation detail still to formalize.** Cumulative decoded nodes have position and value errors $O(\eta)$. Linear interpolation between nodes is therefore expected to approximate the true profile in sup norm by $O(\eta)$, including zero-length decoded pieces after merging coincident nodes. A complete proof must state the node ordering, merge rule, treatment of a shell-boundary split, and a uniform interpolation estimate. The primitive table uses independent absolute $A$-value resets at block boundaries; this prevents accumulated primitive error but makes the center discontinuous. This is legitimate for ambient covering centers, not for a reachable profile primitive.
+
+**Boundary code.** Use equal block width $W'=a/\lceil a/W\rceil\in[W/2,W]$. For $Q_b=\operatorname{round}(A(x_b)/\varepsilon)$, the second-difference alphabet has size $O(1+W'^2/\varepsilon)$, since $A'=\alpha$ is 1-Lipschitz. Initial two values cost $O(\log(1/\varepsilon))$ per shell. The boundary contribution is therefore $O((a/W)\log(1+W^2/\varepsilon)+\log(1/\varepsilon))$. Do not claim this code reconstructs a continuous/reachable primitive across resets.
+
+**No-log entropy conclusion — conditional.** Combining the segment code, the block-reset primitive code, and the dyadic sum gives
+\[
+\log N_P(\varepsilon)
+=O\!\left(\sqrt V\,\varepsilon^{-1/4}
++\log^2\frac{2+V}{\varepsilon}\right).
+\]
+For fixed $V$, the logarithmic overhead is lower order, so the leading exponent matches the existing $\Omega(\sqrt V\,\varepsilon^{-1/4})$ bump packing. Promote this only after the interpolation/merging and full shell-accounting lemmas are written. The pair-compensation lemma is not part of the proof.
+
+**Reachable projection — new candidate, not theorem.** The proposed cluster offset $e_b=-R_b/L_b$ is not yet justified: it requires a continuous transition between cluster offsets while respecting the saturated slope constraint $|\alpha'|\le1$. A constant offset on a cluster does not by itself supply a feasible transition at its endpoints. The area-residual recurrence also needs a uniform within-cluster primitive bound, not just an endpoint recurrence.
+
+A possible alternative is a decoder-level constrained Lipschitz projection. Use decoded nodes $(H_i,B_i)$ with $O(\eta)$ position/value errors. They satisfy the approximate consistency estimate
+\[
+|B_i-B_j|\le |H_i-H_j|+C\eta.
+\]
+A McShane-type 1-Lipschitz extension can then be selected within $O(\eta)$ of all decoded nodes, with exact initial and zero-tail anchors included as constraints. To preserve primitive distance, additionally constrain each block's integral to the encoded primitive increment within $O(\varepsilon)$. The original reachable profile witnesses feasibility, but a constructive finite-history decoder, a uniform within-block primitive bound, and an $O(V)$ variation bound have not been proved. This is a candidate replacement route, not a completed projection theorem.
+
+**Status.** Pair-compensation route: RETIRED. Segment sigma-delta residual invariant: PROVED as an encoder-side recurrence. No-log primitive entropy upper bound: CONDITIONAL on interpolation/merge and complete code-length accounting. Reachable representative with primitive error $O(\varepsilon)$ and variation $O(V)$: OPEN. Exact variation budget $V$: OPEN. Response lower bound: separately requires query witnesses and a positive density lower bound on the packing shell. Operational speedup: unverified.
