@@ -89,7 +89,7 @@ This does not decide whether such profiles can be uniformly approximated by reac
 
 ## 6. Next theorem obligations
 
-1. Prove a necessary-and-sufficient characterization of finite-sequence reachable profiles, preferably an alternating-extrema or clipping normal form.
+1. Derive an intrinsic membership test for finite-sequence reachability that does not require recovering a representing input sequence.
 2. [RESOLVED in Section 9] The uniform closure equals \(\{f:\operatorname{Lip}(f)\le1,\ |f(h)|\le h\}\).
 3. [RESOLVED in Section 9] A separated packing establishes the sharp entropy order.
 4. Keep uncoupled scalar play separate from coupled variational projection models; the median proof does not extend to arbitrary operator coupling.
