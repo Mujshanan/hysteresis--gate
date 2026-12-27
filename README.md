@@ -5,3 +5,9 @@ Fail-closed gating over history-dependent plasticity.
 ## Research notes
 
 - [Scalar play: uniform sensitivity and threshold-profile regularity](research/scalar-play-threshold-profile.md)
+- [Finite redistribution Neumann gate](research/finite-redistribution-neumann-gate.md)
+- [Primitive-metric cluster encoding audit](research/primitive-cluster-encoding-audit-2026-12-27.md)
+
+## Python reference implementation
+
+- [Exact-rational finite redistribution gate](finite_redistribution_gate.py)
