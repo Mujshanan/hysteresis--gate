@@ -323,3 +323,73 @@ $Q$ in the uniform norm over all real $s$, with scale factor $\rho_{\max}$. A ma
 - Query-restricted history-fiber certification plus pathwise branch guard for mechanical cache hits: strongest broader candidate, but priority remains unverified.
 
 **Status:** Bridge proved; shell upper-cover argument audited; primitive lower packing conditional on the explicit inverse realization above; no coupled-mechanics or general Preisach claim. No first-in-literature claim.
+
+
+### 2026-12-27 — Primitive-table payoff collapse: corrected reachability budget and improved encoding
+
+**Audit disposition.** The retained-reversal correction and the primitive-table reuse architecture are accepted under the declared scalar-play assumptions. This entry supersedes the earlier $V/2$ breakpoint budget and the earlier full-log primitive-cover estimate in Section 10. The corrected breakpoint budget is sharp.
+
+**Finite-reversal retained-breakpoint bound.** For virgin scalar play driven by alternating loading extrema $0=F_0,F_1,\ldots,F_n=L$, each upward leg $A\to B$ updates
+\[
+\alpha_{\rm new}(h)=\max\{\alpha_{\rm old}(h),B-h\},
+\]
+and each downward leg updates
+\[
+\alpha_{\rm new}(h)=\min\{\alpha_{\rm old}(h),B+h\}.
+\]
+The update overwrites an initial threshold interval, deletes breakpoints there, and introduces at most one new genuine slope-change breakpoint. With $S(\alpha)=\sum_i h_i$ over genuine breakpoints (merge redundant collinear subdivisions), the per-leg estimate is
+\[
+S(\alpha_{\rm new})\le S(\alpha_{\rm old})+|B-A|.
+\]
+Summing legs gives
+\[
+\boxed{S(\alpha)=\sum_i h_i\le \operatorname{Var}(F)=V.}
+\]
+Sharpness: for the single leg $0\to L$, $\alpha(h)=\operatorname{sign}(L)(|L|-h)_+$ has one breakpoint at $|L|$, so $S=|L|=V$. Thus the previous $V/2$ factor is incorrect and is retired. In particular, the shell count is $k_a\le V/a$ for breakpoints in $[a,2a]$.
+
+**Continuous-BV promotion by closure.** If $F$ is continuous, $F\in BV$, $F(0)=0$, and $F(T)=L$, choose piecewise-linear interpolants $F_n$ with the same endpoints, $F_n\to F$ uniformly, and $\operatorname{Var}(F_n)\le V$. Scalar-play stability gives uniform convergence of the associated profiles. Since $\max|F_n|\le V$, all profiles have a common zero tail by $H_{\max}=V$. Hence
+\[
+d_P(\alpha_n,\alpha)\le V\|\alpha_n-\alpha\|_\infty\to0.
+\]
+The BV-reachable profile lies in the $d_P$-closure of the finite-piecewise-linear class with breakpoint budget $V$. The covering bound passes to this closure; no finite-breakpoint representation of the limiting profile is asserted or needed.
+
+**Second-difference grid encoding.** On a shell grid of spacing $\delta=2\sqrt\varepsilon$, let $Q_j=\operatorname{round}(A(x_j)/\varepsilon)$. Since $A'=\alpha$ is 1-Lipschitz,
+\[
+|A(x+\delta)-2A(x)+A(x-\delta)|\le\delta^2=4\varepsilon.
+\]
+Rounding contributes at most $2\varepsilon$ to the second difference, so the integer second difference lies in $[-6,6]$: 13 possible symbols, fewer than 4 bits per grid point. The first two quantized values cost logarithmic bits per shell. The grid-shell cost improves from $O((a/\sqrt\varepsilon)\log(1/\varepsilon))$ to
+\[
+O\left(a/\sqrt\varepsilon+\log(1/\varepsilon)\right).
+\]
+The interpolation error for $A$ is at most $\delta^2/8=\varepsilon/2$; node rounding adds at most $\varepsilon/2$, giving the required $O(\varepsilon)$ shell accuracy.
+
+**Optimized primitive-cover upper bound.** Breakpoint shells still cost $O((V/a)\log(1/\varepsilon))$. Balancing this with the second-difference grid cost $O(a/\sqrt\varepsilon)$ gives crossover
+\[
+a_1\asymp \sqrt V\,\varepsilon^{1/4}\sqrt{\log(1/\varepsilon)}.
+\]
+Dyadic summation yields
+\[
+\boxed{
+\log N_P(\varepsilon)
+=O\left(\sqrt V\,\varepsilon^{-1/4}\sqrt{\log(1/\varepsilon)}
++\log^2\frac{2+V}{\varepsilon}\right).
+}
+\]
+Constants depend on the fixed model and coding conventions. The $\sqrt{\log}$ factor is an upper-bound encoding loss, not known to be intrinsic. The existing bump packing gives $\Omega(\sqrt V\,\varepsilon^{-1/4})$; the logarithmic gap remains open. This is a primitive-metric covering bound, not a response lower bound without query witnesses and a positive lower density on the packing shell.
+
+**Primitive table reuse certificate — representative not required.** Let the stored ambient table $\widetilde A$ satisfy
+\[
+\sup_H|A_{\rm cached}(H)-\widetilde A(H)|\le\varepsilon_0,
+\]
+and let $d_{\rm table}=\sup_H|A_{\rm new}(H)-\widetilde A(H)|$. For the same bounded threshold density,
+\[
+\|Q_{\rm new}-Q_{\rm cached}\|_\infty
+\le \rho_{\max}(d_{\rm table}+\varepsilon_0).
+\]
+Accept only if this bound plus separately certified numerical/distance-enclosure and other response-error margins is within target tolerance, and all pathwise branch/event guards pass. Otherwise ABSTAIN and recompute. The primitive table may be discontinuous at shell boundaries and need not differentiate to a reachable play profile. A reachable representative is a separate governance requirement, not a prerequisite for this response-reuse certificate. Constructive projection from a compressed table to a reachable profile remains OPEN.
+
+**Storage/payoff disposition.** Current asymptotic comparison: $L^1$ profile code $\varepsilon^{-1/3}\log(1/\varepsilon)$ versus primitive table $\varepsilon^{-1/4}\sqrt{\log(1/\varepsilon)}$ (under the respective audited encodings). This is an asymptotic storage-scale comparison only. No finite-tolerance speedup is claimed without constants, encode/decode/query costs, anchor amortization, and ABSTAIN rate.
+
+**Remaining scope restrictions.** Atoms and singular threshold measures; non-virgin initial/tail states; discontinuous loading and jump conventions; and infinite-variation loading remain outside this theorem. Record $V$, $\rho_{\max}$, initial/tail state, density/atom data, and numerical enclosure margins in every certificate. Any unresolved assumption or failed enclosure means ABSTAIN.
+
+**Status:** Retained-breakpoint bound corrected and sharp for finite reversals; continuous-BV inclusion established by closure; second-difference grid code audited; improved primitive entropy upper bound established subject to full shell-accounting formalization; primitive-table response reuse sufficient under bounded-density and pathwise guards; $\sqrt{\log}$ optimality, reachable projection, and operational payoff OPEN.
