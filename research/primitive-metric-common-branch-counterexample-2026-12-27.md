@@ -12,23 +12,32 @@ sigma = E (epsilon - p),   |sigma| <= Y + H kappa,
 E,H,Y > 0.
 ```
 
-For fixed Q > Y and delta > 0, define the stress histories
+For fixed Q > Y and delta > 0, compare the aligned stress histories
 
-- A: 0 -> Q.
+- A: 0 -> Q -> -Q -> Q.
 - B: 0 -> Q -> -(Q + delta) -> Q.
 
-The first tensile excursion gives
+The common prefix through the reverse excursion to -Q is essential. Comparing A: 0 -> Q directly against B's longer history would not establish the claimed small primitive distance under a common history alignment.
+
+Under stress control, the exact isotropic-hardening update at a prescribed stress s is: if |s| exceeds the current radius R=Y+H kappa, set Delta kappa=(|s|-R)/H and Delta p=sign(s) Delta kappa; otherwise p and kappa are unchanged. This gives
+
 ```
-p_A = kappa_A = (Q-Y)/H.
+(p_A, kappa_A) = ((Q-Y)/H, (Q-Y)/H),
+(p_B, kappa_B) = ((Q-Y-delta)/H, (Q-Y+delta)/H).
 ```
 
-The reverse plastic excursion has magnitude delta/H, with negative plastic flow. The return to Q is elastic because the final tensile yield radius is Q+delta > Q. Hence
-```
-p_B = (Q-Y-delta)/H,
-kappa_B = (Q-Y+delta)/H.
-```
+History A reaches -Q exactly at the compressive yield boundary and accumulates no reverse plastic strain there. History B overshoots that boundary by delta and accumulates reverse plastic strain delta/H. Its return to Q is elastic because its final tensile yield radius is Q+delta > Q.
 
-The corresponding scalar-play profiles are
+## Primitive distance
+
+Apply the scalar play update
+```
+alpha_new(h) = median(alpha_old(h), lambda-h, lambda+h)
+```
+pointwise to the same extrema.
+
+The resulting profiles are
+
 ```
 alpha_A(h) = (Q-h)_+,
 
@@ -37,24 +46,30 @@ alpha_B(h) = Q-h,       0 <= h <= Q+delta/2,
              0,         h >= Q+delta.
 ```
 
-Their difference is a nonnegative triangular tent of base delta and height delta/2, so
+Their difference is a nonnegative triangular tent of base delta and height delta/2. Therefore
+
 ```
 d_P = sup_H |integral_0^H (alpha_A-alpha_B) dh|
     = delta^2/4.
 ```
+
+The exact coefficient uses the stated profile and primitive normalization; the robust scaling is d_P=Theta(delta^2).
+
+## Common future branch and strain discrepancy
 
 Continue both histories under the identical stress-controlled path
 ```
 sigma: Q -> Q-delta/2.
 ```
 
-For every positive unloading increment, both states are elastic: A unloads inward from its tensile yield surface, while B is already strictly inside its yield surface. On this common elastic branch,
+A begins at tensile yield and unloads inward; B is strictly inside its yield surface. For every positive unloading increment both states are elastic. Thus
+
 ```
 epsilon_i = sigma/E + p_i,
 |epsilon_A-epsilon_B| = |p_A-p_B| = delta/H.
 ```
 
-Therefore
+Consequently
 ```
 |Delta epsilon| / d_P = 4/(H delta) -> infinity
 as delta -> 0,
@@ -84,18 +99,16 @@ ratio = 4.
 ## Scope and interpretation
 
 - PASS: primitive distance alone has no uniform Lipschitz control of this strain QoI over the stated family, even under a common future elastic branch.
-- The key for strain under this prescribed stress-controlled elastic continuation is p alone, because epsilon=sigma/E+p.
+- For strain under this prescribed stress-controlled elastic continuation, p alone is the exact history coordinate because epsilon=sigma/E+p.
 - This does not establish failure for stress as a QoI under stress control; stress is prescribed and its discrepancy is zero.
 - It does not make p a universal constitutive key. Tensile-plastic stress response uses q_+=kappa-p; compressive-plastic stress response uses q_-=kappa+p. Unrestricted loading generally needs both coordinates plus pathwise branch certification.
-- The earlier mixed-control tensile-plastic continuation argument is withdrawn. This note supersedes it.
+- The earlier mixed-control tensile-plastic continuation argument is withdrawn. This aligned-history stress-controlled witness is the retained result.
 
-## Verification
+## Verification status and test scope
 
-Exact arithmetic checks:
-- internal states and yield radii;
-- common elastic continuation and endpoint strains;
-- triangular primitive-profile area;
-- rational witness ratio;
-- family scaling 4/(H delta) for delta = 1/10, 1/100, 1/1000, 1/10000.
+The regression suite now independently exercises two update mechanisms rather than only restating the closed-form answers:
 
-The local exact-rational checks passed. Repository test and CI status are recorded separately; do not infer CI success from local arithmetic.
+1. Exact rational scalar-play median updates along both complete aligned histories, with the primitive area integrated from the resulting piecewise-linear profiles.
+2. Exact rational stress-controlled isotropic-hardening updates along both stress paths, followed by the common elastic unloading continuation and endpoint strain comparison.
+
+These are executable finite-witness checks, not a formal proof for all Q, delta, E, H, Y. The family formula and limiting ratio remain proved algebraically in the accompanying derivation. Record local and remote CI results separately; do not infer remote CI success from local tests.
