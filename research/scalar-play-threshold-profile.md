@@ -200,3 +200,36 @@ as \(\varepsilon/H\to0\), with constants independent of threshold-mesh size and 
 - Lower bound: place disjoint triangular bumps of height proportional to \(\varepsilon\) and slopes \(\pm1\) inside \([H/2,H]\). Each bump can independently be present or absent while preserving \(|f(h)|\le h\). There are \(\exp(cH/\varepsilon)\) profiles separated in sup norm. Uniform density transfers a slightly reduced packing to finite reachable profiles.
 
 **Status:** Uniform-closure characterization and sharp profile-entropy order PROVED for uncoupled scalar play on a compact threshold interval. The construction uses a reversal sequence whose length grows as the target approximation is refined. It does not establish a fixed reversal-count bound, a cheap arbitrary-history decoder, or any coupled mechanical result.
+
+
+
+### 2026-12-27 — Second-pass novelty audit: scalar play compression and certified reuse
+
+<b>Scope.</b> Rechecked the scalar-play profile, variation-budget, dyadic-encoding, and mechanics-aware history-reuse claims against hysteresis state-space literature, recent Preisach state approximation, PI compression, CRE, hyper-reduction validity domains, and structural solution reuse.
+
+<b>Material prior-art correction — variation budget.</b> Bagagiolo and Moreti, “Wave-front tracking for a quasi-linear scalar conservation law with hysteresis II: The case of Preisach,” *Journal of Mathematical Analysis and Applications* 558(1), Article 130345 (published 1 June 2026), use the reduced memory sequence and explicitly prove that the sum of successive retained-extremum increments is bounded by input total variation. Under the present breakpoint relation $|c_i-c_{i-1}|=2h_i$, the inequality $\sum_i h_i\le V/2$ is its direct coordinate-transformed form. Their Lemma 3.10 also constructs grid-quantized antimonotone Preisach memory graphs with graph-metric error $O(2^{-n})$. Thus the variation inequality is <b>KNOWN IN EQUIVALENT FORM</b>, not a standalone novelty claim. Their graph metric and grid-state approximation are related prior art, but are not automatically equivalent to the present scalar-play profile sup metric or response metric.
+
+Sources: [Bagagiolo & Moreti (2026)](https://www.sciencedirect.com/science/article/pii/S0022247X25011266); [Gorbet (1997), Preisach state-space representation](https://dspacemainprd01.lib.uwaterloo.ca/server/api/core/bitstreams/0bdd3358-521b-434f-bef7-0c8f208573f4/content).
+
+<b>Profile representation and entropy.</b> Staircase memory curves, dominant extrema, and reduced memory sequences are established Preisach theory. The transformed slope-$\pm1$ representation is also documented by Iyer and Tan (2009): [paper](https://www.egr.msu.edu/~xbtan/Papers/Journal/2009/IEEE-CSM09-InverseCompensa.pdf). The exact finite-sequence max–min identity and explicit uniform-density construction remain useful constructive results for the declared scalar-play convention. However, the closure class closely matches the classical Lipschitz memory-curve state space, and $\Theta(H/\varepsilon)$ is the standard metric-entropy order for a one-dimensional Lipschitz class. Treat these as specialized derivations, not strong priority claims, pending a line-by-line comparison with the classical state-space results.
+
+<b>Compression distinction.</b> Zhang et al. (2015), [“Optimal compression of generalized Prandtl–Ishlinskii hysteresis models”](https://doi.org/10.1016/j.automatica.2015.04.012), already use entropy and dynamic programming to compress a weighted PI operator model under a play-operator-count constraint. Their object is the operator/radius/weight representation, not a realized history state under a specified future-query response metric. Therefore, “entropy compression of hysteresis” is not novel by itself; the state-vs-model and query-response distinction must be explicit.
+
+The current dyadic bounds $K_{\rm profile}=O(\sqrt{V/\varepsilon})$ and $K_{\rm response}=O((V^2\rho_{\max}/\varepsilon)^{1/3}\log(1/\varepsilon))$ were not matched by the sources examined. They remain <b>POTENTIAL CONTRIBUTIONS</b>, not verified priority claims. Complete the coefficient-count construction, edge-shell accounting, and distinction from bit complexity. The response rate additionally requires explicit measure assumptions and an observability argument.
+
+<b>Mechanics-aware certified reuse prior art.</b> Relevant existing work includes CRE strict a posteriori bounds and goal-oriented/reduced-order control ([Chamoin & Ladevèze, 2024](https://doi.org/10.1016/bs.aams.2024.08.005)); validity-domain error estimation for hyper-reduced generalized-standard elastoviscoplasticity ([Ryckelynck, Gallimard & Jules, 2015](https://doi.org/10.1186/s40323-015-0027-7)); reuse of Krylov subspaces across nonlinear structural problem sequences ([Gosselet, Rey & Pebrel](https://doi.org/10.1002/NME.4441)); and LATIN/PGD reduced-order methods. These prevent broad novelty claims for solution reuse, ROM validity domains, or certification in history-dependent mechanics.
+
+The more specific candidate gap is a deterministic cache-hit contract that separately certifies: (1) same-history mechanical variation, (2) pathwise constitutive branch/event admissibility, and (3) response oscillation over all histories sharing a compressed key, with fail-closed abstention. This remains a synthesis candidate; priority is <b>UNVERIFIED</b>. Direct comparison with hyper-reduction validity-domain estimators and CRE-based ROM certification is mandatory.
+
+<b>Revised novelty status.</b>
+
+- Staircase memory geometry / reduced extrema: <b>ESTABLISHED PRIOR ART</b>.
+- $\sum_i h_i\le V/2$: <b>KNOWN IN EQUIVALENT FORM</b>.
+- Exact max–min representation and uniform closure: <b>SPECIALIZED CONSTRUCTIVE RESULT; LOW STANDALONE NOVELTY</b>.
+- Sharp profile entropy $\Theta(H/\varepsilon)$: <b>LIKELY STANDARD CLASS ENTROPY; LOW STANDALONE NOVELTY</b>.
+- Dyadic profile/response coefficient bounds: <b>POTENTIAL CONTRIBUTION; PRIOR ART NOT CLOSED</b>.
+- Query-restricted history-fiber certificate plus pathwise branch guard: <b>STRONGEST CANDIDATE GAP; PRIORITY UNVERIFIED</b>.
+
+<b>Next falsifiable action.</b> Derive the exact relation between the 2026 Preisach graph metric/grid approximation and the present scalar-play profile metric. Then prove or refute that the proposed $V$-adaptive coefficient counts improve the best known reachable-state encoding under matched metrics. Keep the coupled mechanics theorem separate from the uncoupled scalar-play results.
+
+<b>Status:</b> Literature-positioned preliminary audit; not an exhaustive systematic review and no first-in-literature claim.
