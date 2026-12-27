@@ -90,8 +90,8 @@ This does not decide whether such profiles can be uniformly approximated by reac
 ## 6. Next theorem obligations
 
 1. Prove a necessary-and-sufficient characterization of finite-sequence reachable profiles, preferably an alternating-extrema or clipping normal form.
-2. Determine whether the closure of reachable profiles equals \(\{f:\operatorname{Lip}(f)\le1,\ |f(h)|\le h\}\).
-3. Construct a separated reachable-profile packing or prove a stronger entropy upper bound from play-memory constraints.
+2. [RESOLVED in Section 9] The uniform closure equals \(\{f:\operatorname{Lip}(f)\le1,\ |f(h)|\le h\}\).
+3. [RESOLVED in Section 9] A separated packing establishes the sharp entropy order.
 4. Keep uncoupled scalar play separate from coupled variational projection models; the median proof does not extend to arbitrary operator coupling.
 
 **Status:** Amplitude and threshold Lipschitz theorems and quadrature error bound are proved under the stated scalar-play assumptions. The no-nonzero-flat-piece obstruction is proved for finite sequences. The constructive max–min normal form, uniform-closure characterization, and matching entropy lower bound are proved; an intrinsic membership test without a representing sequence remains open.
