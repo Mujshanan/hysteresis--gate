@@ -444,3 +444,60 @@ A possible alternative is a decoder-level constrained Lipschitz projection. Use 
 A McShane-type 1-Lipschitz extension can then be selected within $O(\eta)$ of all decoded nodes, with exact initial and zero-tail anchors included as constraints. To preserve primitive distance, additionally constrain each block's integral to the encoded primitive increment within $O(\varepsilon)$. The original reachable profile witnesses feasibility, but a constructive finite-history decoder, a uniform within-block primitive bound, and an $O(V)$ variation bound have not been proved. This is a candidate replacement route, not a completed projection theorem.
 
 **Status.** Pair-compensation route: RETIRED. Segment sigma-delta residual invariant: PROVED as an encoder-side recurrence. No-log primitive entropy upper bound: CONDITIONAL on interpolation/merge and complete code-length accounting. Reachable representative with primitive error $O(\varepsilon)$ and variation $O(V)$: OPEN. Exact variation budget $V$: OPEN. Response lower bound: separately requires query witnesses and a positive density lower bound on the packing shell. Operational speedup: unverified.
+
+
+### 2026-12-27 — Superseding audit: cumulative-sign block code and internal reachable net
+
+**Supersession of the sigma-delta sketch.** The cumulative-sign construction is the stronger finite-shell code and supersedes the segmentwise nearest-grid sigma-delta sketch above. The latter's encoder recurrence is valid, but its interpolation and alphabet accounting need not be used. The cumulative-sign code explicitly handles every piece, including short pieces, zero-slope tails, odd piece counts, and block-boundary splits.
+
+**Finite-shell cumulative-sign lemma.** On a block $I=[b,b+L]$, partition the profile into maximal affine pieces with slopes $+1,-1,0$. Let $P,N,Z$ be cumulative lengths of the three slope classes. At each piece endpoint, round each cumulative coordinate downward to the grid $\eta\mathbb Z$:
+\[
+\widehat P=\eta\lfloor P/\eta\rfloor,\quad
+\widehat N=\eta\lfloor N/\eta\rfloor,\quad
+\widehat Z=\eta\lfloor Z/\eta\rfloor.
+\]
+The decoded length of a piece is the increment of its corresponding cumulative coordinate. All decoded lengths are nonnegative. Each cumulative error lies in $[0,\eta)$, so at corresponding endpoints the horizontal error is below $3\eta$ and the vertical error (apart from the encoded block-start value) is below $2\eta$. The decoded total block length differs from $L$ by below $3\eta$.
+
+If $L\ge6\eta$, linearly rescale the decoded horizontal coordinate to $I$. The rescaled endpoint horizontal error is below $6\eta$, and vertical error below $3\eta$. By the 1-Lipschitz property of the true profile, the same-coordinate interpolation error is at most $9\eta$. If $L<6\eta$, a constant block center has error at most $6\eta$ plus the block-start quantization error. Choose the working tolerance constant so $\eta\le L/12$ on all large-shell blocks. Zero-slope pieces use $Z$; partial pieces and odd counts require no pairing.
+
+The number of pieces over a shell is at most $k_a+O(a/W)$, including block cuts. Each piece's quantized length has $O(1+W/\eta)$ choices. The block-start profile value is quantized once, and each subsequent block-start correction lies in a fixed finite alphabet because the decoded endpoint error is $O(\eta)$. Thus
+\[
+B_{\rm profile}(a)
+=O\left((k_a+a/W)\log(2+W/\eta)+\log(2+a/\eta)\right).
+\]
+This is a decoder-level finite-alphabet code; unlike the pair scheme, no unencoded pair length is assumed.
+
+**Primitive correction.** Let $E_j=\int_{I_j}(\alpha-\widehat\alpha)\,dh$. The profile bound gives $|E_j|\le C W\eta$. Quantize cumulative residuals $S_j=\sum_{i<j}E_i$ to a grid of spacing $\varepsilon_0$. Since each increment $E_j$ is $O(\varepsilon_0)$, the successive quantized residual differences have a fixed finite alphabet. Within each block, integrate the decoded profile and add a linear ramp matching the decoded residual increment. Boundary primitive error is at most $\varepsilon_0/2$; the partial-block integral and ramp errors are each $O(\varepsilon_0)$. Rescale the working tolerance by the absolute constants to obtain any target primitive radius $\varepsilon$.
+
+For equal block widths $W'\in[W/2,W]$, the cumulative primitive residual correction costs $O(1)$ bits per block. The shell anchor costs $O(\log((2+a^2)/\varepsilon))$. With $k_a\le V/a$ and $a/W=V/a$, this gives
+\[
+B_a=O\left(\frac Va\left[1+\log\left(2+\frac{W^2}{\varepsilon}\right)\right]
++\log\frac{2+a^2}{\varepsilon}\right).
+\]
+For $a=2^j a_*$, $a_*=\sqrt V\,\varepsilon^{1/4}$ and $W=a^2/V$, the leading term is $O(\sqrt V\,\varepsilon^{-1/4}2^{-j}(1+j))$. Its dyadic sum converges. The small-shell second-difference code contributes the same leading order plus $O(\log^2((2+V)/\varepsilon))$.
+
+**Ambient no-log entropy upper bound.** Under the finite-piecewise-affine scalar-play profile assumptions, the cumulative-sign block lemma, the primitive residual code, and the second-difference small-shell code yield
+\[
+\log N_P(\varepsilon)
+=O\left(\sqrt V\,\varepsilon^{-1/4}
++\log^2\frac{2+V}{\varepsilon}\right).
+\]
+The earlier cumulative-sign entry's endpoint calculation gives a conservative $9\eta$ profile error and a constant-factor primitive correction. The upper exponent is therefore PROMOTED for the declared finite-history class; the continuous-BV class follows by the previously established closure argument. The existing bump packing supplies the matching $\Omega(\sqrt V\,\varepsilon^{-1/4})$ lower order for fixed $V$, subject to its explicit finite-extrema inverse realization. This is a primitive-metric result, not automatically a response lower bound.
+
+**Reachable representative: exact-budget existence by internal-net conversion.** A constructive per-table cluster projection is still open, but the exact-$V$ existence issue has a clean covering argument. Let $\mathcal R_V$ be the $d_P$-closure of finite-history profiles with the declared initial/final/tail constraints and input variation at most $V$. Suppose ambient tables $T_j$ form an external $\varepsilon_0$-cover of $\mathcal R_V$. For every nonempty cell
+\[
+C_j=\{\alpha\in\mathcal R_V:d_P(\alpha,T_j)\le\varepsilon_0\},
+\]
+choose one $\alpha_j\in C_j$. Then every $\alpha\in C_j$ satisfies
+\[
+d_P(\alpha,\alpha_j)\le2\varepsilon_0.
+\]
+Because $\alpha_j\in\mathcal R_V$, choose a finite-history representative $\alpha_j^{\rm fin}$ with the same hard variation budget $V$ and $d_P(\alpha_j,\alpha_j^{\rm fin})\le\varepsilon_0$ (by the definition of closure). Therefore
+\[
+d_P(\alpha,\alpha_j^{\rm fin})\le3\varepsilon_0.
+\]
+The number of codewords does not increase. Thus an external $\varepsilon_0$-cover implies an internal reachable $3\varepsilon_0$-net with the exact same variation budget $V$, initial/final load, and tail constraints. Rescaling the covering tolerance by 1/3 preserves the entropy exponent.
+
+**Important limitation.** This is an existence/codebook-selection theorem, not an efficient per-instance projection algorithm. It chooses a representative from each nonempty code cell; the selection may require an offline constrained search over $\mathcal R_V$. It resolves the mathematical same-$V$ representative-existence claim at constant-factor radius, but does not validate the proposed cluster area-offset recurrence, nor establish cheap decoding, replay, or continuation. The explicit cluster projection remains OPEN.
+
+**Status.** Pair compensation: RETIRED. Segment sigma-delta recurrence: valid but superseded. Cumulative-sign finite-shell ambient code: PROVED at constant-factor level under stated piecewise-affine assumptions. No-$\sqrt{\log}$ primitive entropy upper exponent: PROMOTED under the declared shell and closure assumptions. Internal reachable net with exact variation budget $V$: PROVED as a nonconstructive codebook-selection consequence, with a constant-factor radius loss. Efficient explicit reachable decoder and cluster area correction: OPEN. Response lower bound and operational speedup: separate obligations.
