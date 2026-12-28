@@ -506,16 +506,32 @@ def main() -> None:
 
     t0 = time.time()
     guess1 = [0.2385, 0.6885, 0.8110, 0.9999, 0.8720, 0.8722, 0.0001, 0.0001, 0.001]
-    r1, _, ok1 = run_range(1, 0.164116594821, 0.1870, 0.001, guess1, skip_first=("1-mu",), skip_last=("ap",))
+    # Endpoint events and their one-sided derivative bridges are certified
+    # by certify_endpoint_signs.py. Keep a one-ULP overlap with those bridges
+    # so this interior tube cannot leave a floating-point boundary gap.
+    g1_start = math.nextafter(0.164126594922, -math.inf)
+    g1_end = math.nextafter(0.186974190574, math.inf)
+    r1, _, ok1 = run_range(1, g1_start, g1_end, 0.001, guess1)
 
     guess2 = [0.297887002375, 0.627701743224, 0.761013944561, 0.872935913408, 0.383722464119, 0.114599011769, 0.084232466926, 0.344358754031]
-    r2, _, ok2 = run_range(2, 0.1869, 0.388111647282, 0.002, guess2, skip_first=("Gam-AB",))
+    g2_start = math.nextafter(0.186994190774, -math.inf)
+    r2, _, ok2 = run_range(2, g2_start, 0.388111647282, 0.002, guess2)
 
     guess3 = [0.734659315598, 0.432854410193, 0.645292794233, 0.032290643503, 0.343326414964, 0.142155787541, 0.463801920994]
-    r3, _, ok3 = run_range(3, 0.388131647482, 0.3894, 0.0001, guess3, skip_last=("am",))
+    g3_end = math.nextafter(0.389316211292, math.inf)
+    r3, _, ok3 = run_range(3, 0.388131647482, g3_end, 0.0001, guess3)
+
+    all_records = r1 + r2 + r3
+    skipped = [
+        {"kind": rec["kind"], "gam": rec["gam"], "skipped": rec.get("skipped", [])}
+        for rec in all_records if rec.get("skipped")
+    ]
+    if skipped:
+        raise ArithmeticError(f"endpoint sign checks were skipped: {skipped}")
 
     bundle = {
         "ok": {"I": ok1, "II": ok2, "III": ok3},
+        "skipped_checks": [],
         "elapsed_seconds": round(time.time() - t0, 3),
         "I": r1,
         "II": r2,
