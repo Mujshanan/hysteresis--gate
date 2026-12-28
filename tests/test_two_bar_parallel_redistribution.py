@@ -75,7 +75,7 @@ class TwoBarParallelRedistributionTests(unittest.TestCase):
             active=(True, False),
         )
         self.assertEqual(eval_gate(p), "PASS")
-        witness = (F(11, 350), F(23, 700))
+        witness = (F(4, 175), F(19, 700))
         self.assertTrue(verify_exterior_invariant(p, witness))
 
 
