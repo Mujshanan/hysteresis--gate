@@ -22,7 +22,7 @@ from certify_events import EVENTS, isolate
 # A generous rational box for the branch derivative; Krawczyk must contract it.
 DERIVATIVE_RADIUS = Fr(1, 100)
 STATE_RADIUS = Fr(1, 10**7)
-BRIDGE_WIDTH = Fr(1, 10**4)
+BRIDGE_WIDTH = Fr(1, 10**5)
 EXPECTED_SIGN = {2: -1, 3: 1}
 
 
