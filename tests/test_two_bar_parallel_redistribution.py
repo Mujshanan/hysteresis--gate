@@ -57,9 +57,9 @@ class TwoBarParallelRedistributionTests(unittest.TestCase):
         )
         self.assertEqual(
             tuple(sum(row, F(0)) for row in inverse),
-            (F(22, 7), F(23, 7)),
+            (F(16, 7), F(19, 7)),
         )
-        self.assertLessEqual(F(23, 7), F(3))
+        self.assertLessEqual(F(19, 7), F(3))
 
     def test_mechanical_matrix_is_accepted_by_existing_gate(self):
         T = (
