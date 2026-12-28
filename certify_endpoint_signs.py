@@ -243,10 +243,14 @@ def _certify_bridge_slab(kind: int, event: str, expected_sign: int,
 def certify_bridge(spec: tuple, event_record: dict) -> dict:
     kind, event, expected_sign, side, _ = spec
     event_lo, event_hi = [obj_to_frac(v) for v in event_record["gamma_box"]]
+    # Include the complete isolated event box in the derivative tube.
+    # This proves the event-function orientation from the root itself to the
+    # outer bridge endpoint; certifying only the exterior bridge would leave
+    # the short root-to-box-boundary segment unjustified.
     if side == "right":
-        lo, hi = event_hi, event_hi + BRIDGE_WIDTH
+        lo, hi = event_lo, event_hi + BRIDGE_WIDTH
     else:
-        lo, hi = event_lo - BRIDGE_WIDTH, event_lo
+        lo, hi = event_lo - BRIDGE_WIDTH, event_hi
     seed = [float(obj_to_frac(v)) for v in event_record["center"][:-1]]
     slabs, _ = _certify_bridge_slab(kind, event, expected_sign, lo, hi, seed)
     return {
