@@ -13,6 +13,11 @@ from typing import Sequence
 Q = Fraction
 
 
+def _is_exact_rational(value: object) -> bool:
+    """Accept integers and Fractions, but never bools or inexact numerics."""
+    return isinstance(value, (int, Fraction)) and not isinstance(value, bool)
+
+
 @dataclass(frozen=True)
 class RawCertParams:
     T: tuple[tuple[Q, ...], ...]
@@ -24,10 +29,20 @@ class RawCertParams:
 
     def validate(self) -> None:
         n = len(self.T)
+        if n == 0:
+            raise ValueError("the redistribution system must be nonempty")
         if len(self.gamma) != n or len(self.active) != n:
             raise ValueError("T, gamma, and active must have the same dimension")
         if any(len(row) != n for row in self.T):
             raise ValueError("T must be square")
+        scalars = (self.B, self.C, self.delta, *self.gamma)
+        entries = (x for row in self.T for x in row)
+        if any(not _is_exact_rational(x) for x in scalars):
+            raise ValueError("all scalar parameters and margins must be int or Fraction")
+        if any(not _is_exact_rational(x) for x in entries):
+            raise ValueError("all T entries must be int or Fraction")
+        if any(not isinstance(x, bool) for x in self.active):
+            raise ValueError("active entries must be bool")
         if self.B < 0 or self.C < 0 or self.delta < 0:
             raise ValueError("B, C, and delta must be nonnegative")
         if self.B >= 1:
@@ -50,8 +65,10 @@ class RawCertParams:
 
 
 def primitive_spillover_bound(p: RawCertParams, dP: Q) -> Q:
-    """Return C*dP/(1-B), rejecting invalid or negative inputs."""
+    """Return C*dP/(1-B), rejecting inexact or negative inputs."""
     p.validate()
+    if not _is_exact_rational(dP):
+        raise ValueError("dP must be an int or Fraction")
     if dP < 0:
         raise ValueError("dP must be nonnegative")
     return p.C * dP / (Q(1) - p.B)
@@ -79,7 +96,7 @@ def verify_exterior_invariant(
     n = len(p.T)
     if len(delta_sigma) != n or eval_gate(p) != "PASS":
         return False
-    if any(x < 0 for x in delta_sigma):
+    if any(not _is_exact_rational(x) or x < 0 for x in delta_sigma):
         return False
 
     forcing = p.C * p.delta
@@ -114,12 +131,16 @@ def verify_primitive_invariant(
     """
     p.validate()
     n = len(p.T)
-    if dP < 0 or len(delta_sigma) != n or len(forcing) != n:
+    if not _is_exact_rational(dP) or dP < 0:
+        return False
+    if len(delta_sigma) != n or len(forcing) != n:
+        return False
+    if any(not _is_exact_rational(x) or x < 0 for x in delta_sigma):
+        return False
+    if any(not _is_exact_rational(x) or x < 0 for x in forcing):
         return False
 
     bound = primitive_spillover_bound(p, dP)
-    if any(x < 0 for x in delta_sigma) or any(x < 0 for x in forcing):
-        return False
     if any(x > p.C * dP for x in forcing):
         return False
 
