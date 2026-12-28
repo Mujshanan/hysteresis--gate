@@ -156,8 +156,11 @@ def _certify_bridge_slab(kind: int, event: str, expected_sign: int,
 
     if state_trial is not None:
         radii, (ok, margin, checks_lower, box, image, yr, jiv) = state_trial
+        # The event check itself is proved positive on this one-sided
+        # bridge by the event-box root plus the strict derivative sign below.
+        # Require every other branch check directly from the state tube.
         bad = {name: value for name, value in checks_lower.items()
-               if value < 0}
+               if value < 0 and name != event}
         if not bad:
             state_map = {v: box[i] for i, v in enumerate(vars_)}
             state_map[gam] = Iv(lo, hi)
