@@ -96,7 +96,7 @@ The row sums are (1/2) and (2/3), respectively. Hence (B=2/3), and the amplifica
 
 Direct exact inversion gives
 [
-(I-T)^{-1}=\begin{pmatrix}16/7&6/7\\4/7&19/7\end{pmatrix}.
+(I-T)^{-1}=\begin{pmatrix}10/7&6/7\\4/7&15/7\end{pmatrix}.
 ]
 All entries and inequalities are rational and can be checked by exact arithmetic.
 
