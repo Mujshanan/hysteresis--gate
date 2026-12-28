@@ -15,31 +15,44 @@ import numpy as np
 import sympy as sp
 
 from certify_all import (
-    Iv, Q, SYS, deriv_numeric, frac_to_obj, krawczyk, obj_to_frac, poly_eval,
+    Iv, Q, SYS, deriv_numeric, frac_to_obj, krawczyk, numeric_solve, obj_to_frac, poly_eval,
 )
 from certify_events import EVENTS, isolate
 
 # A generous rational box for the branch derivative; Krawczyk must contract it.
 DERIVATIVE_RADIUS = Fr(1, 100)
 STATE_RADIUS = Fr(1, 10**7)
+BRIDGE_WIDTH = Fr(1, 10**4)
 EXPECTED_SIGN = {2: -1, 3: 1}
 
 
 def certify(kind: int, event_record: dict) -> dict:
     vars_, Gam, eqs, jac, checks, dgam = SYS[kind]
-    gamma_lo, gamma_hi = [obj_to_frac(v) for v in event_record["gamma_box"]]
-    center = [obj_to_frac(v) for v in event_record["center"][:-1]]
-    radii = [STATE_RADIUS] * len(vars_)
+    event_lo, event_hi = [obj_to_frac(v) for v in event_record["gamma_box"]]
+    # Certify a one-sided bridge from the isolated event box into the adjacent
+    # regular branch: Regime II approaches from the left; Regime III leaves
+    # to the right. The event root lies inside [event_lo,event_hi].
+    gamma_lo = event_lo - BRIDGE_WIDTH if kind == 2 else event_lo
+    gamma_hi = event_hi if kind == 2 else event_hi + BRIDGE_WIDTH
+    gamma_mid = (gamma_lo + gamma_hi) / 2
+    event_center = [obj_to_frac(v) for v in event_record["center"][:-1]]
+    center_float = numeric_solve(kind, [float(v) for v in event_center], float(gamma_mid))
+    center = [Q(float(v)) for v in center_float]
+    w0_float = deriv_numeric(kind, center_float, float(gamma_mid))
+    w0 = [Q(float(v)) for v in w0_float]
+    half_width = float((gamma_hi - gamma_lo) / 2)
+    # Enclose the branch excursion across the bridge using a derivative-scaled
+    # state box; the Krawczyk inclusion below validates this trial enclosure.
+    radii = [
+        max(STATE_RADIUS, Q(2.0 * abs(float(w0[i])) * half_width + 1e-7))
+        for i in range(len(vars_))
+    ]
 
     ok, margin, chk, box, K, Yr, Jiv = krawczyk(
         kind, center, radii, gamma_lo, gamma_hi
     )
     if not ok:
-        raise ArithmeticError(f"branch tube inclusion failed at regime {kind} event")
-
-    gamma_mid = (gamma_lo + gamma_hi) / 2
-    w0_float = deriv_numeric(kind, np.asarray([float(v) for v in center]), float(gamma_mid))
-    w0 = [Q(float(v)) for v in w0_float]
+        raise ArithmeticError(f"branch bridge inclusion failed for regime {kind}")
     wr = [DERIVATIVE_RADIUS] * len(vars_)
     wbox = [Iv(w0[i] - wr[i], w0[i] + wr[i]) for i in range(len(vars_))]
 
@@ -90,6 +103,8 @@ def certify(kind: int, event_record: dict) -> dict:
         "regime": kind,
         "event": event_name,
         "gamma_box": [frac_to_obj(gamma_lo), frac_to_obj(gamma_hi)],
+        "bridge_side": "left" if kind == 2 else "right",
+        "bridge_width": frac_to_obj(BRIDGE_WIDTH),
         "branch_tube_strict_inclusion": True,
         "differentiated_system_strict_inclusion": True,
         "event_derivative": [frac_to_obj(derivative.lo), frac_to_obj(derivative.hi)],
