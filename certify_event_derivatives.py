@@ -40,19 +40,36 @@ def certify(kind: int, event_record: dict) -> dict:
     center = [Q(float(v)) for v in center_float]
     w0_float = deriv_numeric(kind, center_float, float(gamma_mid))
     w0 = [Q(float(v)) for v in w0_float]
-    half_width = float((gamma_hi - gamma_lo) / 2)
-    # Enclose the branch excursion across the bridge using a derivative-scaled
-    # state box; the Krawczyk inclusion below validates this trial enclosure.
-    radii = [
-        max(STATE_RADIUS, Q(2.0 * abs(float(w0[i])) * half_width + 1e-7))
+    bridge_width = float(gamma_hi - gamma_lo)
+    # As in the regular continuation certifier, use endpoint/midpoint
+    # derivative samples only to propose boxes. Exact-rational Krawczyk
+    # inclusion, not these samples, validates each accepted box.
+    sample_derivatives = [
+        deriv_numeric(
+            kind,
+            numeric_solve(kind, center_float.tolist(), float(g)),
+            float(g),
+        )
+        for g in (gamma_lo, gamma_mid, gamma_hi)
+    ]
+    derivative_bounds = [
+        max(abs(sample[i]) for sample in sample_derivatives)
         for i in range(len(vars_))
     ]
-
-    ok, margin, chk, box, K, Yr, Jiv = krawczyk(
-        kind, center, radii, gamma_lo, gamma_hi
-    )
-    if not ok:
+    inclusion = None
+    for scale in (1.0, 1.2, 1.5, 2.0, 3.0, 4.0, 6.0):
+        radii = [
+            Q(round(max(derivative_bounds[i] * bridge_width * scale,
+                        1.5 * bridge_width, 2e-7), 12))
+            for i in range(len(vars_))
+        ]
+        trial = krawczyk(kind, center, radii, gamma_lo, gamma_hi)
+        if trial[0]:
+            inclusion = (radii, trial)
+            break
+    if inclusion is None:
         raise ArithmeticError(f"branch bridge inclusion failed for regime {kind}")
+    radii, (ok, margin, chk, box, K, Yr, Jiv) = inclusion
     wr = [DERIVATIVE_RADIUS] * len(vars_)
     wbox = [Iv(w0[i] - wr[i], w0[i] + wr[i]) for i in range(len(vars_))]
 
