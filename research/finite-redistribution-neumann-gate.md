@@ -71,6 +71,17 @@ The checker validates supplied assumptions; it does not derive T, B, or C from a
 - Lean compilation/replay for `SeriesClosureGateFin`: **NOT VERIFIED** by that Python workflow.
 - The separately uploaded benchmark ZIP was not inspected; no benchmark result is incorporated here.
 
+## Latest fail-closed regression update (2026-12-28)
+
+The checker now catches malformed runtime structures during `eval_gate` validation/evaluation and returns `ABSTAIN` for the tested malformed inputs. The adversarial regression includes `T=None`, `gamma=None`, `active=None`, a matrix row containing `None`, and a `None` row.
+
+- Source hardening: [commit 8d98c5c](https://github.com/Mujshanan/hysteresis-gate/commit/8d98c5c1e3ab0e567f70a2e9c5a171a4fdc9e16c).
+- Regression tests: [commit bcde2c1](https://github.com/Mujshanan/hysteresis-gate/commit/bcde2c112177a04f7c91994749bba300e17e75cd).
+- GitHub Actions [run #16](https://github.com/Mujshanan/hysteresis-gate/actions/runs/52343381703), head `bcde2c112177a04f7c91994749bba300e17e75cd`: **21 tests passed** on Python 3.12. This is the decisive run containing both the source hardening and its regression tests.
+- The earlier run #12 remains evidence for the prior 20-test state; it is superseded for current test-count reporting by run #16.
+
+This verifies fail-closed behavior for the enumerated malformed structures. It does not prove total exception-freedom for every possible hostile Python object or validate any mechanical assumptions.
+
 ## Provenance
 
 Repository: [Mujshanan/hysteresis--gate](https://github.com/Mujshanan/hysteresis-gate), branch main.
