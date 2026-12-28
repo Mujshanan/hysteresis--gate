@@ -104,7 +104,7 @@ def main() -> None:
     lo = max(obj_to_frac(r["gamma_box"][0]) for r in records)
     hi = min(obj_to_frac(r["gamma_box"][1]) for r in records)
     if lo > hi:
-        raise ArithmeticError("regime transition event enclosures do not overlap")
+        raise ArithmeticError("regime transition event enclosures do not overlap: " + repr([(r["regime"], r["gamma_box"]) for r in records]))
     out = Path("artifacts/regime_events.json")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({"events": records, "common_gamma_overlap":
