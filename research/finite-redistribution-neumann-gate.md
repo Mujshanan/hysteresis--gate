@@ -66,11 +66,12 @@ The checker validates supplied assumptions; it does not derive T, B, or C from a
 - Strict exterior non-yield implication: **PROVED conditionally** on the fixed-point inequality and strict margin guard.
 - Mechanical derivation of T, B, and C: **OPEN**.
 - Stability of already-active sites: **OPEN / separate obligation**.
-- Python execution, test suite, Lean compilation, and CI for this addition: **NOT VERIFIED in this update**.
+- Python regression suite and GitHub Actions: **VERIFIED PASS**; run [#12](https://github.com/Mujshanan/hysteresis-gate/actions/runs/52342324379), head `b0481105c11b16f6c5b97c3d0c6071ecdd2e3968`, ran 20 tests successfully on Python 3.12 after installing NumPy and SymPy.
+- Lean compilation/replay for `SeriesClosureGateFin`: **NOT VERIFIED** by that Python workflow.
 - The separately uploaded benchmark ZIP was not inspected; no benchmark result is incorporated here.
 
 ## Provenance
 
-Repository: [Mujshanan/hysteresis--gate](https://github.com/Mujshanan/hysteresis--gate), branch main.
+Repository: [Mujshanan/hysteresis--gate](https://github.com/Mujshanan/hysteresis-gate), branch main.
 
 Implementation: [finite_redistribution_gate.py](https://github.com/Mujshanan/hysteresis--gate/blob/main/finite_redistribution_gate.py).
