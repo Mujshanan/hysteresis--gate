@@ -131,6 +131,14 @@ class FiniteRedistributionGateAdversarialTests(unittest.TestCase):
         for p in invalid:
             with self.subTest(params=p):
                 self.assertEqual(eval_gate(p), "ABSTAIN")
+                self.assertFalse(
+                    verify_exterior_invariant(p, (F(0), F(0)))
+                )
+                self.assertFalse(
+                    verify_primitive_invariant(
+                        p, (F(0), F(0)), (F(0), F(0)), F(0)
+                    )
+                )
 
     def test_float_and_boolean_parameters_are_rejected(self):
         invalid = (
