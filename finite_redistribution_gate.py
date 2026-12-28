@@ -78,14 +78,14 @@ def eval_gate(p: RawCertParams) -> str:
     """PASS iff B<1 and every exterior margin strictly exceeds C*delta/(1-B)."""
     try:
         p.validate()
-    except ValueError:
+        bound = p.spillover_bound
+        for i, is_active in enumerate(p.active):
+            if not is_active and not (bound < p.gamma[i]):
+                return "ABSTAIN"
+        return "PASS"
+    except (TypeError, ValueError, AttributeError):
+        # Malformed runtime structures are invalid certificates too.
         return "ABSTAIN"
-
-    bound = p.spillover_bound
-    for i, is_active in enumerate(p.active):
-        if not is_active and not (bound < p.gamma[i]):
-            return "ABSTAIN"
-    return "PASS"
 
 
 def verify_exterior_invariant(
