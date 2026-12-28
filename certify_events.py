@@ -108,7 +108,7 @@ def main() -> None:
     out = Path("artifacts/regime_events.json")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({"events": records, "common_gamma_overlap":
-        [frac_to_obj(lo), frac_to_obj(hi)]}, indent=2) + "\\n", encoding="utf-8")
+        [frac_to_obj(lo), frac_to_obj(hi)]}, indent=2) + chr(10), encoding="utf-8")
     print(f"Certified three event boxes; common Gamma overlap [{lo}, {hi}]")
 
 
