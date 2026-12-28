@@ -47,6 +47,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install certifier dependencies
+        run: python -m pip install --upgrade pip numpy sympy
       - name: Isolate regime transition events
         run: python certify_events.py
       - name: Upload event certificate bundle
@@ -64,6 +66,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install certifier dependencies
+        run: python -m pip install --upgrade pip numpy sympy
       - name: Certify one-sided event derivatives
         run: python certify_event_derivatives.py
       - name: Upload event derivative certificate bundle
