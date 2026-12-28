@@ -120,6 +120,47 @@ class FiniteRedistributionGateAdversarialTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             primitive_spillover_bound(params(), F(-1, 100))
 
+    def test_float_and_boolean_parameters_are_rejected(self):
+        invalid = (
+            params(B=0.2),
+            params(C=True),
+            params(delta=0.01),
+            params(T=((F(0), 0.1), (F(1, 5), F(0)))),
+            params(gamma=(F(1), 0.1)),
+            params(active=(1, False)),
+            params(T=()),
+        )
+        for p in invalid:
+            with self.subTest(params=p):
+                self.assertEqual(eval_gate(p), "ABSTAIN")
+
+    def test_float_and_boolean_witness_entries_are_rejected(self):
+        p = params()
+        self.assertFalse(
+            verify_exterior_invariant(p, (F(1, 100), 0.01))
+        )
+        self.assertFalse(
+            verify_exterior_invariant(p, (F(1, 100), True))
+        )
+        self.assertFalse(
+            verify_primitive_invariant(
+                p, (F(1, 100), F(1, 100)),
+                (F(1, 100), 0.01), F(1, 100)
+            )
+        )
+        self.assertFalse(
+            verify_primitive_invariant(
+                p, (F(1, 100), F(1, 100)),
+                (F(1, 100), F(1, 100)), 0.01
+            )
+        )
+
+    def test_primitive_bound_rejects_float_and_boolean_distance(self):
+        for dP in (0.01, True):
+            with self.subTest(dP=dP):
+                with self.assertRaises(ValueError):
+                    primitive_spillover_bound(params(), dP)
+
 
 if __name__ == "__main__":
     unittest.main()
