@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 import sympy as sp
 
-from certify_all import Iv, Q, SYS, frac_to_obj, poly_eval, verify_preconditioner_nonsingular
+from certify_all import Iv, Q, SYS, frac_to_obj, obj_to_frac, poly_eval, verify_preconditioner_nonsingular
 
 # Approximate event seeds, ordered as (state variables..., Gamma). Newton is
 # used only to locate a center; the interval Krawczyk inclusion is the proof.
@@ -101,8 +101,8 @@ def main() -> None:
     records = [isolate(k) for k in (1, 2, 3)]
     # The three event equations describe the same transition. Their certified
     # Gamma enclosures must overlap; otherwise fail closed.
-    lo = max(Q(r["gamma_box"][0]) for r in records)
-    hi = min(Q(r["gamma_box"][1]) for r in records)
+    lo = max(obj_to_frac(r["gamma_box"][0]) for r in records)
+    hi = min(obj_to_frac(r["gamma_box"][1]) for r in records)
     if lo > hi:
         raise ArithmeticError("regime transition event enclosures do not overlap")
     out = Path("artifacts/regime_events.json")
