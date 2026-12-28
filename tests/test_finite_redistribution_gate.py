@@ -120,6 +120,18 @@ class FiniteRedistributionGateAdversarialTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             primitive_spillover_bound(params(), F(-1, 100))
 
+    def test_malformed_runtime_structures_abstain(self):
+        invalid = (
+            params(T=None),
+            params(gamma=None),
+            params(active=None),
+            params(T=((F(0), None), (F(1, 5), F(0)))),
+            params(T=(None, (F(1, 5), F(0)))),
+        )
+        for p in invalid:
+            with self.subTest(params=p):
+                self.assertEqual(eval_gate(p), "ABSTAIN")
+
     def test_float_and_boolean_parameters_are_rejected(self):
         invalid = (
             params(B=0.2),
