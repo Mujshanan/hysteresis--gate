@@ -55,7 +55,7 @@ The checker validates supplied assumptions; it does not derive T, B, or C from a
 ## Scope and open obligations
 
 1. Derive the redistribution operator from a stated mechanical equilibrium model and prove its induced l-infinity row-sum bound.
-2. Prove the primitive-history-to-forcing estimate f_i <= C d_P, including coercivity and all relevant operator norms.
+2. For a specified QoI, derive or refute the primitive-history-to-forcing estimate f_i <= C d_P. In particular, a uniform estimate of this form for strain is **falsified** by the exact aligned-history, common-future-branch counterexample in [primitive-metric-common-branch-counterexample-2026-12-27.md](primitive-metric-common-branch-counterexample-2026-12-27.md): |Delta epsilon| = delta/H while d_P = delta^2/4, so their ratio diverges as delta -> 0. A valid strain theorem therefore needs a stronger history metric/state coordinate or a restricted family.
 3. Add a separate pathwise guard for already-active sites. The exterior guard only excludes new activation at inactive sites.
 4. For signed redistribution, replace the nonnegative row-sum hypothesis by sum_j |T_ij| <= B and formalize the corresponding absolute-value argument.
 5. Compile the Lean source and run Python tests/CI before claiming implementation verification.
@@ -64,7 +64,8 @@ The checker validates supplied assumptions; it does not derive T, B, or C from a
 
 - Finite nonnegative-matrix amplification: **PROVED mathematically** under the stated hypotheses.
 - Strict exterior non-yield implication: **PROVED conditionally** on the fixed-point inequality and strict margin guard.
-- Mechanical derivation of T, B, and C: **OPEN**.
+- Mechanical derivation of T and B: **OPEN**.
+- Uniform primitive-metric forcing constant C for strain over the counterexample family: **FALSIFIED**; do not attempt to prove this unrestricted claim.
 - Stability of already-active sites: **OPEN / separate obligation**.
 - Python regression suite and GitHub Actions: **VERIFIED PASS**; run [#12](https://github.com/Mujshanan/hysteresis-gate/actions/runs/52342324379), head `b0481105c11b16f6c5b97c3d0c6071ecdd2e3968`, ran 20 tests successfully on Python 3.12 after installing NumPy and SymPy.
 - Lean compilation/replay for `SeriesClosureGateFin`: **NOT VERIFIED** by that Python workflow.
