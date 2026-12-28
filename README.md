@@ -8,6 +8,7 @@ Fail-closed gating over history-dependent plasticity.
 - [Finite redistribution Neumann gate](research/finite-redistribution-neumann-gate.md)
 - [Mechanical redistribution operator audit template](research/mechanical-redistribution-operator-audit-2026-12-28.md)
 - [Exact two-bar parallel elastoplastic redistribution benchmark](research/two-bar-parallel-elastoplastic-redistribution-2026-12-28.md)
+- [n-bar parallel elastoplastic redistribution theorem](research/n-bar-parallel-elastoplastic-redistribution-2026-12-28.md)
 - [Primitive-metric cluster encoding audit](research/primitive-cluster-encoding-audit-2026-12-27.md)
 - [Primitive-metric blind spot under a common future branch](research/primitive-metric-common-branch-counterexample-2026-12-27.md)
 
