@@ -70,9 +70,6 @@ def certify(kind: int, event_record: dict) -> dict:
     if inclusion is None:
         raise ArithmeticError(f"branch bridge inclusion failed for regime {kind}")
     radii, (ok, margin, chk, box, K, Yr, Jiv) = inclusion
-    wr = [DERIVATIVE_RADIUS] * len(vars_)
-    wbox = [Iv(w0[i] - wr[i], w0[i] + wr[i]) for i in range(len(vars_))]
-
     # H(w) = J(X,Gamma) w + F_Gamma(X,Gamma) = 0.
     state_map = {v: box[i] for i, v in enumerate(vars_)}
     state_map[Gam] = Iv(gamma_lo, gamma_hi)
@@ -84,20 +81,37 @@ def certify(kind: int, event_record: dict) -> dict:
             value = value + Jiv[i][j] * Iv(w0[j])
         H0.append(value)
 
-    W = []
-    for i in range(len(vars_)):
-        value = Iv(w0[i])
-        for j in range(len(vars_)):
-            value = value - Iv(Yr[i][j]) * H0[j]
-        for j in range(len(vars_)):
-            mij = Iv(1 if i == j else 0)
-            for ell in range(len(vars_)):
-                mij = mij - Iv(Yr[i][ell]) * Jiv[ell][j]
-            value = value + mij * Iv(-wr[j], wr[j])
-        W.append(value)
+    derivative_variation = [
+        max(abs(float(sample[i]) - float(w0[i])) for sample in sample_derivatives)
+        for i in range(len(vars_))
+    ]
+    derivative_base_radii = [
+        max(DERIVATIVE_RADIUS, Q(2.0 * derivative_variation[i] + 1e-5))
+        for i in range(len(vars_))
+    ]
+    derivative_inclusion = None
+    for scale in (1.0, 1.5, 2.0, 3.0, 5.0):
+        wr = [Q(float(v) * scale) for v in derivative_base_radii]
+        wbox = [Iv(w0[i] - wr[i], w0[i] + wr[i]) for i in range(len(vars_))]
+        W = []
+        for i in range(len(vars_)):
+            value = Iv(w0[i])
+            for j in range(len(vars_)):
+                value = value - Iv(Yr[i][j]) * H0[j]
+            for j in range(len(vars_)):
+                mij = Iv(1 if i == j else 0)
+                for ell in range(len(vars_)):
+                    mij = mij - Iv(Yr[i][ell]) * Jiv[ell][j]
+                value = value + mij * Iv(-wr[j], wr[j])
+            W.append(value)
+        if all(W[i].lo > wbox[i].lo and W[i].hi < wbox[i].hi
+               for i in range(len(vars_))):
+            derivative_inclusion = (wr, wbox, W)
+            break
 
-    if not all(W[i].lo > wbox[i].lo and W[i].hi < wbox[i].hi for i in range(len(vars_))):
+    if derivative_inclusion is None:
         raise ArithmeticError(f"differentiated-system Krawczyk inclusion failed for regime {kind}")
+    wr, wbox, W = derivative_inclusion
 
     w_inter = [W[i].intersect(wbox[i]) for i in range(len(vars_))]
     if any(v is None for v in w_inter):
