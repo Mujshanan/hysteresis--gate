@@ -88,7 +88,7 @@ def eval_gate(p: RawCertParams) -> str:
         return "ABSTAIN"
 
 
-def verify_exterior_invariant(
+def _verify_exterior_invariant(
     p: RawCertParams, delta_sigma: Sequence[Q]
 ) -> bool:
     """Check the constant-forcing fixed-point inequality and exterior conclusion."""
@@ -114,7 +114,17 @@ def verify_exterior_invariant(
     )
 
 
-def verify_primitive_invariant(
+
+def verify_exterior_invariant(
+    p: RawCertParams, delta_sigma: Sequence[Q]
+) -> bool:
+    """Fail closed when malformed runtime input prevents verification."""
+    try:
+        return _verify_exterior_invariant(p, delta_sigma)
+    except (TypeError, ValueError, AttributeError, IndexError):
+        return False
+
+def _verify_primitive_invariant(
     p: RawCertParams,
     delta_sigma: Sequence[Q],
     forcing: Sequence[Q],
@@ -160,6 +170,20 @@ def verify_primitive_invariant(
         for i in range(n)
         if not p.active[i]
     )
+
+
+
+def verify_primitive_invariant(
+    p: RawCertParams,
+    delta_sigma: Sequence[Q],
+    forcing: Sequence[Q],
+    dP: Q,
+) -> bool:
+    """Fail closed when malformed runtime input prevents verification."""
+    try:
+        return _verify_primitive_invariant(p, delta_sigma, forcing, dP)
+    except (TypeError, ValueError, AttributeError, IndexError):
+        return False
 
 
 if __name__ == "__main__":
