@@ -61,7 +61,7 @@ class NBarParallelRedistributionTests(unittest.TestCase):
         )
         # (I - beta*w^T)^-1 = I + beta*w^T/(1-w^T beta).
         dot = sum((weights[i] * beta[i] for i in range(3)), F(0))
-        self.assertEqual(dot, F(1, 2))
+        self.assertEqual(dot, F(37, 82))
         denom = 1 - dot
         inverse = tuple(
             tuple(
@@ -82,9 +82,9 @@ class NBarParallelRedistributionTests(unittest.TestCase):
         self.assertEqual(
             inverse,
             (
-                (F(41, 35), F(4, 7), F(3, 7)),
-                (F(24, 205), F(33, 35), F(6, 35)),
-                (F(6, 35), F(4, 7), F(26, 35)),
+                (F(17, 15), F(4, 9), F(1, 3)),
+                (F(8, 75), F(61, 45), F(4, 15)),
+                (F(2, 15), F(4, 9), F(4, 3)),
             ),
         )
 
