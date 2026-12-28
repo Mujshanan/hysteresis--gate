@@ -1,7 +1,8 @@
 """Isolate regime-transition events with exact-rational Krawczyk boxes.
 
-This supplements certify_all.py: it certifies the common transition events but
-does not by itself certify the adjacent regime tubes or their sign conditions.
+This supplements certify_all.py. Regime I's a_p=0 event is distinct from the
+coincident A=0 and tau-phi0=0 events in regimes II and III. These isolated
+events do not by themselves certify adjacent regime tubes or sign conditions.
 """
 from __future__ import annotations
 
@@ -99,17 +100,23 @@ def isolate(kind: int) -> dict:
 
 def main() -> None:
     records = [isolate(k) for k in (1, 2, 3)]
-    # The three event equations describe the same transition. Their certified
-    # Gamma enclosures must overlap; otherwise fail closed.
-    lo = max(obj_to_frac(r["gamma_box"][0]) for r in records)
-    hi = min(obj_to_frac(r["gamma_box"][1]) for r in records)
+    # Regime I's a_p=0 event is a separate transition. Only the regime II
+    # A=0 and regime III tau-phi0=0 boxes are expected to enclose the same
+    # transition, so compare those two exact rational intervals only.
+    paired = [r for r in records if r["regime"] in (2, 3)]
+    if len(paired) != 2:
+        raise ArithmeticError("expected exactly the regime II/III event pair")
+    lo = max(obj_to_frac(r["gamma_box"][0]) for r in paired)
+    hi = min(obj_to_frac(r["gamma_box"][1]) for r in paired)
     if lo > hi:
-        raise ArithmeticError("regime transition event enclosures do not overlap: " + repr([(r["regime"], r["gamma_box"]) for r in records]))
+        raise ArithmeticError("regime II/III transition event enclosures do not overlap: " + repr([(r["regime"], r["gamma_box"]) for r in paired]))
     out = Path("artifacts/regime_events.json")
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps({"events": records, "common_gamma_overlap":
-        [frac_to_obj(lo), frac_to_obj(hi)]}, indent=2) + chr(10), encoding="utf-8")
-    print(f"Certified three event boxes; common Gamma overlap [{lo}, {hi}]")
+    out.write_text(json.dumps({"events": records,
+        "common_gamma_overlap_regimes_2_3": [frac_to_obj(lo), frac_to_obj(hi)],
+        "separate_regime_1_event": records[0]["gamma_box"]},
+        indent=2) + chr(10), encoding="utf-8")
+    print(f"Certified three event boxes; regime II/III Gamma overlap [{lo}, {hi}]; regime I is separate")
 
 
 if __name__ == "__main__":
