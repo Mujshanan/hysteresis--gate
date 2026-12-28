@@ -44,8 +44,8 @@ class TwoBarParallelRedistributionTests(unittest.TestCase):
             (F(2, 9), F(4, 9)),
         )
         inverse = (
-            (F(16, 7), F(6, 7)),
-            (F(4, 7), F(19, 7)),
+            (F(10, 7), F(6, 7)),
+            (F(4, 7), F(15, 7)),
         )
         identity_minus_T = (
             (F(5, 6), F(-1, 3)),
