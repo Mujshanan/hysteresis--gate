@@ -515,11 +515,15 @@ def main() -> None:
 
     guess2 = [0.297887002375, 0.627701743224, 0.761013944561, 0.872935913408, 0.383722464119, 0.114599011769, 0.084232466926, 0.344358754031]
     g2_start = math.nextafter(0.186994190774, -math.inf)
-    r2, _, ok2 = run_range(2, g2_start, 0.388111647282, 0.002, guess2)
+    # The existing II/III transition derivative certificates include the
+    # event box and a one-sided 1e-5 bridge. Use one-ULP overlaps here too.
+    g2_end = math.nextafter(0.388111647282, math.inf)
+    r2, _, ok2 = run_range(2, g2_start, g2_end, 0.002, guess2)
 
     guess3 = [0.734659315598, 0.432854410193, 0.645292794233, 0.032290643503, 0.343326414964, 0.142155787541, 0.463801920994]
+    g3_start = math.nextafter(0.388131647482, -math.inf)
     g3_end = math.nextafter(0.389316211292, math.inf)
-    r3, _, ok3 = run_range(3, 0.388131647482, g3_end, 0.0001, guess3)
+    r3, _, ok3 = run_range(3, g3_start, g3_end, 0.0001, guess3)
 
     all_records = r1 + r2 + r3
     skipped = [
