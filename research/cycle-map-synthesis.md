@@ -259,3 +259,41 @@ A small deterministic unittest suite covers the two-slip example, affine-composi
 10. Add adversarial tests for rank changes, event ties, nearly singular $Q_{YY}$, nonyielding bound crossings, and invalid sign patterns.
 
 **Disposition:** the affine reduction is a valid conditional theorem. The current solver is a useful synthesis prototype. Full path/pattern validity, exact checker replay, and physical realization are unclosed; production stability status remains **ABSTAIN**.
+
+## Addendum: cycle-peak pullback and threshold direction
+
+Let the prefix map from phase zero to phase $q$ be $p_q=A_qp_0+c_q$, where $A_0=I$, $c_0=0$, $A_{q+1}=M_qA_q$, and $c_{q+1}=M_qc_q+b_q$. On a fixed affine event piece, let a candidate signed stress be $\tau s_{i,q,j}(p_q)=g_{i,q,j}^Tp_q+\beta_{i,q,j}$, where $j$ indexes every segment endpoint or event breakpoint needed to capture the piecewise-affine segment maximum. Pulling this form back to phase zero gives
+
+$$
+\ell_{i,q,j}=A_q^Tg_{i,q,j},\qquad
+\alpha_{i,q,j}=g_{i,q,j}^Tc_q+\beta_{i,q,j}.
+$$
+
+Thus the whole-cycle peak is the finite maximum
+$\Phi_i(p_0)=\max_{q,j}(\ell_{i,q,j}^Tp_0+\alpha_{i,q,j})$, provided the stress is affine on the listed pieces and every breakpoint is included. If the segment stress is not piecewise affine, replace this finite list by a validated lifted/Taylor bound.
+
+For $p_0\in\mathcal P_0$ and a cycle contraction
+$F^k(\mathcal P_0)\subseteq p^*+\rho^k(\mathcal P_0-p^*)$, define
+
+$$
+L_i=\max_{q,j}\sup_{p\in\mathcal P_0}
+|\ell_{i,q,j}^T(p-p^*)|.
+$$
+
+Since the maximum of finitely many affine functions is Lipschitz with the maximum of their individual support bounds,
+
+$$
+|\Phi_i(F^k(p_0))-\Phi_i(p^*)|\le L_i\rho^k.
+$$
+
+This is the cycle-peak form of the margin envelope. It makes explicit why $L_i$ must include every phase, event piece, and stress sign.
+
+Now suppose $\Phi_i(p^*)=r_i$ and the yield threshold is reduced to $r_i-\delta$. The two-sided estimate implies
+
+$$
+\Phi_i(F^k(p_0))\ge r_i-L_i\rho^k.
+$$
+
+Consequently, $L_i\rho^k<\delta$ proves that the reduced threshold is exceeded **by** cycle $k. Equivalently, $k>\log(L_i/\delta)/\log(1/\rho)$ is a latest-crossing bound under the unchanged-pattern and peak-envelope assumptions. It is not a lower bound on safe cycles, nor does it identify the exact first crossing without additional monotonicity/event information. If $\mathcal P_0$ contains $p^*$, a uniform safe-horizon claim for the reduced threshold is impossible in this boundary case: the initial state $p_0=p^*$ already has peak $r_i$.
+
+For a positive fixed-cycle reserve $m_i=r_i-\Phi_i(p^*)>0$, the upper half of the same estimate gives eventual safety: if $m_i>\delta$ and $L_i\rho^k\le m_i-\delta$, then cycle $k$ and every later cycle satisfy the reduced threshold. Earlier transient cycles must still be checked separately. A lower bound on the number of safe cycles requires direct bounds for every earlier cycle, or a certified lower bound on the stress gap; contraction toward a boundary peak cannot supply it.
