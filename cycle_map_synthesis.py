@@ -13,6 +13,8 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import dataclass, field
+from fractions import Fraction
+from numbers import Integral
 from typing import Iterable, Sequence
 
 import numpy as np
@@ -161,6 +163,106 @@ def maximize_lp(
         )
     return LPMaximum(primal_value, np.asarray(result.x), lam_s, lam_f, y,
                      dual_value, max(primal_viol, 0.0), dual_resid)
+
+
+
+def _exact_fraction(value: object, label: str) -> Fraction:
+    """Accept only exact integer/Fraction inputs; reject floats and bools."""
+    if isinstance(value, bool):
+        raise TypeError(f"{label}: booleans are not rational certificate data")
+    if isinstance(value, Fraction):
+        return value
+    if isinstance(value, Integral):
+        return Fraction(int(value))
+    raise TypeError(f"{label}: expected int or Fraction, got {type(value).__name__}")
+
+
+def _exact_vector(values: Sequence[object] | None, label: str) -> list[Fraction]:
+    if values is None:
+        return []
+    return [_exact_fraction(value, f"{label}[{i}]") for i, value in enumerate(values)]
+
+
+def _exact_matrix(
+    rows: Sequence[Sequence[object]] | None, ncol: int, label: str
+) -> list[list[Fraction]]:
+    if rows is None:
+        return []
+    result: list[list[Fraction]] = []
+    for i, row in enumerate(rows):
+        converted = _exact_vector(row, f"{label}[{i}]")
+        if len(converted) != ncol:
+            raise ValueError(f"{label}[{i}]: expected {ncol} columns, got {len(converted)}")
+        result.append(converted)
+    return result
+
+
+def verify_exact_upper_bound(
+    objective: Sequence[object],
+    constant: object,
+    source_A: Sequence[Sequence[object]],
+    source_b: Sequence[object],
+    source_dual: Sequence[object],
+    cap: object,
+    fixed_A: Sequence[Sequence[object]] | None = None,
+    fixed_b: Sequence[object] | None = None,
+    fixed_dual: Sequence[object] | None = None,
+    equality_A: Sequence[Sequence[object]] | None = None,
+    equality_b: Sequence[object] | None = None,
+    equality_dual: Sequence[object] | None = None,
+) -> Fraction:
+    """Replay an exact LP dual upper-bound witness using rational arithmetic.
+
+    The primal maximizes objective @ x + constant subject to source and fixed
+    inequality rows and equality rows, with unrestricted variables. A witness
+    is valid when inequality multipliers are nonnegative and the sum of the
+    transposed weighted constraint rows equals the objective exactly.
+    This verifies an upper bound only; it does not prove primal feasibility or
+    dual optimality. Inputs must be exact ints or Fractions. Floating solver
+    marginals are deliberately rejected.
+    """
+    c = _exact_vector(objective, "objective")
+    nvar = len(c)
+    c0 = _exact_fraction(constant, "constant")
+    upper_cap = _exact_fraction(cap, "cap")
+
+    As = _exact_matrix(source_A, nvar, "source_A")
+    bs = _exact_vector(source_b, "source_b")
+    ls = _exact_vector(source_dual, "source_dual")
+    Af = _exact_matrix(fixed_A, nvar, "fixed_A")
+    bf = _exact_vector(fixed_b, "fixed_b")
+    lf = _exact_vector(fixed_dual, "fixed_dual")
+    Ae = _exact_matrix(equality_A, nvar, "equality_A")
+    be = _exact_vector(equality_b, "equality_b")
+    y = _exact_vector(equality_dual, "equality_dual")
+
+    if not (len(As) == len(bs) == len(ls)):
+        raise ValueError("source constraint/multiplier dimensions disagree")
+    if not (len(Af) == len(bf) == len(lf)):
+        raise ValueError("fixed inequality/multiplier dimensions disagree")
+    if not (len(Ae) == len(be) == len(y)):
+        raise ValueError("equality constraint/multiplier dimensions disagree")
+    if any(v < 0 for v in ls) or any(v < 0 for v in lf):
+        raise ValueError("inequality dual multipliers must be nonnegative")
+
+    stationarity = [
+        sum((As[i][j] * ls[i] for i in range(len(As))), Fraction(0))
+        + sum((Af[i][j] * lf[i] for i in range(len(Af))), Fraction(0))
+        + sum((Ae[i][j] * y[i] for i in range(len(Ae))), Fraction(0))
+        for j in range(nvar)
+    ]
+    if stationarity != c:
+        raise ValueError("exact dual stationarity identity failed")
+
+    bound = (
+        c0
+        + sum((ls[i] * bs[i] for i in range(len(ls))), Fraction(0))
+        + sum((lf[i] * bf[i] for i in range(len(lf))), Fraction(0))
+        + sum((y[i] * be[i] for i in range(len(y))), Fraction(0))
+    )
+    if bound > upper_cap:
+        raise ValueError(f"certified dual upper bound {bound} exceeds cap {upper_cap}")
+    return bound
 
 
 def support(A: Array, d: Array, c: Array) -> tuple[float, Array]:
