@@ -24,3 +24,11 @@ Fail-closed gating over history-dependent plasticity.
 - [Regression tests](tests/test_cycle_map_synthesis.py) — boundary example, affine composition order, and seeded low-dimensional SPD cases.
 
 The cycle-map module is a Hysteresis Gate research workstream. It does not alter the separate USFO tangent-coercivity theorem. Its current evidence is numerical LP regression; full mechanical event derivation and proof-grade Farkas replay remain open.
+
+
+## Regression tests
+
+    python -m pip install numpy scipy
+    python -m unittest discover -s tests -p 'test_cycle_map_synthesis.py' -v
+
+The exact-rational upper-bound helper is a separate verifier for manually supplied rational witnesses. It is not yet connected to the floating-point solver output or to a constitutive/event-model generator.
