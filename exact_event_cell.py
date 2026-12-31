@@ -199,6 +199,9 @@ def generate_event_path(Q, g0, v, radii, events, event_slack=0):
         s_at_prev[i] = const(sigma*radii[i],n)
         Y.append(i); signs.append(sigma); times.append(hit)
         QYY = [[q(Q[a][b]) for b in Y] for a in Y]
+        event_uY = solve_exact(QYY, [v[a] for a in Y])
+        if any(signs[k]*event_uY[k] < 0 for k in range(len(Y))):
+            raise ValueError("yielding slip direction reverses on an active-set segment")
         # p_Y = Q_YY^-1 (g0_Y + t v_Y - sigma*r_Y - Q_YN p_N)
         N = [j for j in range(n) if j not in Y]
         rhs_const = [g0[a]-sigma*radii[a] for a,sigma in zip(Y,signs)]
