@@ -12,7 +12,7 @@ class ExactEventCellTests(unittest.TestCase):
         bundle = generate_event_path(
             Q, [0, 0], [2, 2], [1, 1], [(0, 1), (1, 1)]
         )
-        self.assertEqual(bundle["event_times"], (F(1, 2), F(2, 3)))
+        self.assertEqual(tuple(t.at([F(0), F(0)]) for t in bundle["event_times"]), (F(1, 2), F(2, 3)))
         self.assertEqual(bundle["active_sets"], (0, 1))
         self.assertTrue(verify_cell(bundle, [F(0), F(0)]))
         M, b = bundle["end_map"]
@@ -26,7 +26,7 @@ class ExactEventCellTests(unittest.TestCase):
         bundle = generate_event_path(
             [[2, 0], [0, 2]], [0, 0], [2, 2], [1, 1], [(0, 1), (1, 1)]
         )
-        self.assertEqual(bundle["event_times"], (F(1, 2), F(1, 2)))
+        self.assertEqual(tuple(t.at([F(0), F(0)]) for t in bundle["event_times"]), (F(1, 2), F(1, 2)))
         self.assertTrue(verify_cell(bundle, [F(0), F(0)]))
 
     def test_rejects_wrong_signed_rate(self):
