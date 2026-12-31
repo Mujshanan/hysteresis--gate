@@ -15,3 +15,12 @@ Fail-closed gating over history-dependent plasticity.
 ## Python reference implementation
 
 - [Exact-rational finite redistribution gate](finite_redistribution_gate.py)
+
+
+## Prescribed yielding-cycle synthesis
+
+- [Prescribed yielding cycles: affine maps, phase polyhedra, and certificate boundaries](research/cycle-map-synthesis.md) — conditional segment-map derivation, event-pattern validity, phase-polyhedron/Farkas synthesis, lifted margin LPs, contraction, finite-horizon bounds, worked boundary case, and open proof obligations.
+- [Cycle-map phase-region synthesis prototype](cycle_map_synthesis.py) — exploratory SciPy/HiGHS LP layer; not an exact or interval checker.
+- [Regression tests](tests/test_cycle_map_synthesis.py) — boundary example, affine composition order, and seeded low-dimensional SPD cases.
+
+The cycle-map module is a Hysteresis Gate research workstream. It does not alter the separate USFO tangent-coercivity theorem. Its current evidence is numerical LP regression; full mechanical event derivation and proof-grade Farkas replay remain open.
