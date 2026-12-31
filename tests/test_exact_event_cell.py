@@ -10,9 +10,9 @@ class ExactEventCellTests(unittest.TestCase):
         # Thus the second event occurs at 2/3, not simultaneously at 1/2.
         Q = [[F(2), F(1, 2)], [F(1, 2), F(2)]]
         bundle = generate_event_path(
-            Q, [0, 0], [2, 2], [1, 1], [(0, 1), (1, 1)]
+            Q, [0, 0], [2, F(3, 2)], [1, 1], [(0, 1), (1, 1)]
         )
-        self.assertEqual(tuple(t.at([F(0), F(0)]) for t in bundle["event_times"]), (F(1, 2), F(2, 3)))
+        self.assertEqual(tuple(t.at([F(0), F(0)]) for t in bundle["event_times"]), (F(1, 2), F(3, 4)))
         self.assertEqual(bundle["active_sets"], (0, 1))
         self.assertTrue(verify_cell(bundle, [F(0), F(0)]))
         M, b = bundle["end_map"]
@@ -20,7 +20,7 @@ class ExactEventCellTests(unittest.TestCase):
         self.assertEqual(len(b), 2)
         self.assertTrue(all(isinstance(x, F) for row in M for x in row))
         self.assertTrue(all(isinstance(x, F) for x in b))
-        self.assertEqual(b, (F(2, 5), F(2, 5)))
+        self.assertEqual(b, (F(7, 15), F(2, 15)))
 
     def test_uncoupled_events_are_simultaneous(self):
         bundle = generate_event_path(
