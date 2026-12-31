@@ -143,6 +143,7 @@ def generate_event_path(Q, g0, v, radii, events, event_slack=0):
         raise ValueError("slack must be nonnegative and radii positive")
 
     p = [variable(i,n) for i in range(n)]
+    p_start = p[:]
     s0 = [const(g0[i],n)-sum((q(Q[i][j])*p[j] for j in range(n)), const(0,n))
           for i in range(n)]
     inequalities = []
@@ -226,6 +227,8 @@ def generate_event_path(Q, g0, v, radii, events, event_slack=0):
     QYY = [[q(Q[a][b]) for b in Yidx] for a in Yidx]
     uY = solve_exact(QYY,[v[a] for a in Yidx])
     N = [j for j in range(n) if j not in Yidx]
+    final_rates = [q(v[j])-sum(q(Q[j][a])*uY[k] for k,a in enumerate(Yidx))
+                   for j in range(n)]
     for k,a in enumerate(Yidx):
         if signs[k]*uY[k] < 0:
             raise ValueError("yielding slip direction reverses")
@@ -233,6 +236,13 @@ def generate_event_path(Q, g0, v, radii, events, event_slack=0):
         rhs = rhs - sum((q(Q[a][j])*p[j] for j in N),const(0,n))
         # Solve all active coordinates simultaneously below.
         p[a] = rhs
+    # Non-yielding coordinates must remain within their stress bounds through
+    # the segment endpoint; this closes the post-last-event validity interval.
+    for j in N:
+        s_end = s_at_prev[j] + (const(1,n)-t_prev)*final_rates[j]
+        for tau in (-1,1):
+            inequalities.append(le_zero(tau*s_end-radii[j],
+                                         f"segment-end stress {j}/{tau}"))
     rhs_aff = [Aff(g0[a]-signs[k]*radii[a]+v[a],(F(0),)*n)
                -sum((q(Q[a][j])*p[j] for j in N),const(0,n))
                for k,a in enumerate(Yidx)]
@@ -241,6 +251,10 @@ def generate_event_path(Q, g0, v, radii, events, event_slack=0):
     for k,a in enumerate(Yidx):
         p[a] = Aff(csol[k],tuple(asol_cols[j][k] for j in range(n)))
 
+    # Yielded slip increments must point in the prescribed directions.
+    for k,a in enumerate(Yidx):
+        inequalities.append(ge_zero(signs[k]*(p[a]-p_start[a]),
+                                     f"yield slip increment {a}"))
     M = tuple(tuple(p[i].a[j] for j in range(n)) for i in range(n))
     b = tuple(p[i].c for i in range(n))
     return {"event_times":tuple(times), "end_map":(M,b),
