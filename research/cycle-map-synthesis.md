@@ -304,3 +304,26 @@ For a positive fixed-cycle reserve $m_i=r_i-\Phi_i(p^*)>0$, the upper half of th
 The prototype now includes verify_exact_upper_bound, a solver-independent verifier for an LP upper-bound witness supplied with integer or Fraction data. It checks all inequality multiplier signs, exact stationarity across source/fixed/equality rows, and the exact dual objective bound against the requested cap. Equality multipliers are unrestricted. Floating-point values are rejected, so HiGHS marginals cannot be passed through and mislabelled as an exact proof.
 
 This helper verifies a sufficient dual upper bound; it does not prove primal feasibility, dual optimality, or the physical correctness of the LP model. It is not yet wired to a rationalized constitutive/event LP generator. The regression suite tests accepted rational witnesses and rejects negative multipliers, stationarity errors, and floating inputs. Physical cycle certification therefore remains **ABSTAIN**.
+
+
+## Conditional certificate-to-trajectory theorem
+
+Let the phase state be in $\mathbb R^n$. For each $q=0,\ldots,L-1$, let $\Psi_q(p)=M_qp+b_q$ be the endpoint map and let $\Gamma_q(t,p)$ denote the actual state path on that segment, including all internal elastic/yielding subsegments. Let $\mathcal P_L=\mathcal P_0$.
+
+Assume:
+
+1. The initial set satisfies $R\subseteq\mathcal P_0$.
+2. For every $q$, every $p\in\mathcal P_q$ is in a **full-segment validity set** $V_q$: the constitutive path exists, the designated sign pattern and first-hit order are followed, start stresses are admissible, and all nonyielding stress constraints hold at every required breakpoint. The actual endpoint is $\Gamma_q(1,p)=\Psi_q(p)$.
+3. Phase inclusion holds: $\Psi_q(\mathcal P_q)\subseteq\mathcal P_{q+1}$.
+4. For every protected index $i$, both signs $\tau=\pm1$, every $p\in\mathcal P_q$, and every time/regime on the segment,
+   $$
+   \tau s_i(\Gamma_q(t,p))\le r_i-\gamma_i.
+   $$
+
+Then every trajectory starting in $R$ follows the prescribed phase pattern cycle after cycle, its phase-$q$ states remain in $\mathcal P_q$, and every protected stress remains below its threshold by at least $\gamma_i$. The proof is induction over $q$ and then over cycles: initial containment starts the induction; full-segment validity identifies the actual endpoint with $\Psi_q$; phase inclusion places that endpoint in the next phase region; the lifted margin premise controls every point of the segment. This theorem is conditional on the validity premises. Endpoint-map inclusion alone does not prove that the constitutive evolution follows the prescribed event pattern.
+
+If, in addition, the cycle map $F=\Psi_{L-1}\circ\cdots\circ\Psi_0$ has a fixed point $p^*\in\mathcal P_0$ and
+$$
+F(\mathcal P_0)\subseteq p^*+\rho(\mathcal P_0-p^*),\qquad 0\le\rho<1,
+$$
+then cycle-start deviations contract by $\rho^k$. Pulling each affine segment-stress candidate back through its prefix maps gives the cycle-peak bound in the preceding addendum. The contraction is an additional conclusion; it is not needed for invariance or the phase-wise margin theorem.
