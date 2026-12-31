@@ -222,7 +222,7 @@ The asymmetric gauge contracts at $\rho=1/4$. The protected peak stress bound ha
 
 ## 9. Prototype evidence
 
-The implementation is `cycle_map_synthesis.py`; setup and commands are recorded in `CYCLE_MAP_SYNTHESIS_README.md`. It contains affine-map composition, a shared-normal phase-region LP synthesis loop, lifted margin LP interface, a floating dual-residual diagnostic, fixed-point computation, contraction bisection, support constants, the two-slip regression, and random two-dimensional SPD-coupling tests.
+The implementation is `cycle_map_synthesis.py`; setup and commands are recorded in the repository root `README.md`. It contains affine-map composition, a shared-normal phase-region LP synthesis loop, lifted margin LP interface, a floating dual-residual diagnostic, fixed-point computation, contraction bisection, support constants, the two-slip regression, and random two-dimensional SPD-coupling tests.
 
 Recorded development run: the boundary example recovered the displayed $M,b,p^*$, $\rho=0.2500001$ (a numerical inflation of the exact $1/4$), $L=0.0625$, and $\gamma=0$. The random one-coordinate-yield SPD suite passed 30/30 trials for seed `20261231`. These are numerical regression and stress tests for the supplied affine/LP layer; they are not interval or exact-arithmetic proofs and do not validate load-event derivation.
 
