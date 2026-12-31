@@ -214,7 +214,7 @@ def generate_event_path(Q, g0, v, radii, events, event_slack=0):
         # Add t*v_Y to RHS and solve constants and each coefficient.
         rhs_aff = [rhs_aff[k] + hit*v[a] for k,a in enumerate(Y)]
         csol = solve_exact(QYY,[x.c for x in rhs_aff])
-        asol_cols = [solve_exact(QYY,[rhs_aff[k].a[j] for k in range(n)]) for j in range(n)]
+        asol_cols = [solve_exact(QYY,[rhs_aff[k].a[j] for k in range(len(Yidx))]) for j in range(n)]
         pY = [Aff(csol[k],tuple(asol_cols[j][k] for j in range(n))) for k in range(len(Y))]
         for k,a in enumerate(Y):
             p[a] = pY[k]
