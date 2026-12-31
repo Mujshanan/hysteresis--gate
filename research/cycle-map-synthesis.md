@@ -297,3 +297,10 @@ $$
 Consequently, $L_i\rho^k<\delta$ proves that the reduced threshold is exceeded **by** cycle $k. Equivalently, $k>\log(L_i/\delta)/\log(1/\rho)$ is a latest-crossing bound under the unchanged-pattern and peak-envelope assumptions. It is not a lower bound on safe cycles, nor does it identify the exact first crossing without additional monotonicity/event information. If $\mathcal P_0$ contains $p^*$, a uniform safe-horizon claim for the reduced threshold is impossible in this boundary case: the initial state $p_0=p^*$ already has peak $r_i$.
 
 For a positive fixed-cycle reserve $m_i=r_i-\Phi_i(p^*)>0$, the upper half of the same estimate gives eventual safety: if $m_i>\delta$ and $L_i\rho^k\le m_i-\delta$, then cycle $k$ and every later cycle satisfy the reduced threshold. Earlier transient cycles must still be checked separately. A lower bound on the number of safe cycles requires direct bounds for every earlier cycle, or a certified lower bound on the stress gap; contraction toward a boundary peak cannot supply it.
+
+
+## Exact rational dual replay helper
+
+The prototype now includes verify_exact_upper_bound, a solver-independent verifier for an LP upper-bound witness supplied with integer or Fraction data. It checks all inequality multiplier signs, exact stationarity across source/fixed/equality rows, and the exact dual objective bound against the requested cap. Equality multipliers are unrestricted. Floating-point values are rejected, so HiGHS marginals cannot be passed through and mislabelled as an exact proof.
+
+This helper verifies a sufficient dual upper bound; it does not prove primal feasibility, dual optimality, or the physical correctness of the LP model. It is not yet wired to a rationalized constitutive/event LP generator. The regression suite tests accepted rational witnesses and rejects negative multipliers, stationarity errors, and floating inputs. Physical cycle certification therefore remains **ABSTAIN**.
