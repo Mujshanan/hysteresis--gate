@@ -10,6 +10,7 @@ from cycle_map_synthesis import (
     boundary_example,
     cycle_map,
     random_network_trial,
+    verify_exact_upper_bound,
 )
 
 
@@ -40,6 +41,44 @@ class CycleMapSynthesisTests(unittest.TestCase):
         sequential = second.M @ (first.M @ p + first.b) + second.b
         np.testing.assert_allclose(M @ p + b, sequential, atol=1e-12)
         np.testing.assert_allclose(M, second.M @ first.M, atol=1e-12)
+
+    def test_exact_rational_dual_upper_bound_replay(self) -> None:
+        from fractions import Fraction as F
+
+        bound = verify_exact_upper_bound(
+            objective=[F(1), F(2)], constant=F(0),
+            source_A=[[1, 0], [0, 1]], source_b=[2, 3],
+            source_dual=[1, 2], cap=8,
+        )
+        self.assertEqual(bound, F(8))
+
+        mixed = verify_exact_upper_bound(
+            objective=[1, 2], constant=0,
+            source_A=[[1, 0]], source_b=[3], source_dual=[0],
+            fixed_A=[[0, 1]], fixed_b=[4], fixed_dual=[1],
+            equality_A=[[1, 1]], equality_b=[5], equality_dual=[1],
+            cap=9,
+        )
+        self.assertEqual(mixed, F(9))
+
+        with self.assertRaises(ValueError):
+            verify_exact_upper_bound(
+                objective=[1, 2], constant=0,
+                source_A=[[1, 0], [0, 1]], source_b=[2, 3],
+                source_dual=[1, -1], cap=8,
+            )
+        with self.assertRaises(ValueError):
+            verify_exact_upper_bound(
+                objective=[1, 2], constant=0,
+                source_A=[[1, 0], [0, 1]], source_b=[2, 3],
+                source_dual=[1, 1], cap=8,
+            )
+        with self.assertRaises(TypeError):
+            verify_exact_upper_bound(
+                objective=[1.0, 2], constant=0,
+                source_A=[[1, 0], [0, 1]], source_b=[2, 3],
+                source_dual=[1, 2], cap=8,
+            )
 
     def test_small_seeded_spd_cases(self) -> None:
         rng = np.random.default_rng(20261231)
