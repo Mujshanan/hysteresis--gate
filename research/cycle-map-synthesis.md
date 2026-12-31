@@ -163,13 +163,29 @@ $$
 
 For a continuous-cycle peak or a stress depending on phase and segment parameter, $L_i$ must instead bound the maximum of the corresponding lifted stress functionals over **all phases and all segment regimes**. A pointwise phase-zero bound cannot be silently reused for a segment supremum.
 
-When $s_i(p^*)=r_i$ and the perturbed limit is $r_i-\delta$, a sufficient finite-horizon condition is $L_i\rho^k<\delta$ (or the non-strict version for a non-strict requirement). The real-valued threshold is
+The threshold interpretation needs care. Suppose the cycle-peak functional $S_i$ satisfies the **two-sided** estimate
 
 $$
-k>\frac{\log(L_i/\delta)}{\log(1/\rho)},
+|S_i(p_k)-r_i|\le L_i\rho^k,
+$$$
+
+when its value at the fixed cycle is $S_i(p^*)=r_i$. Then
+
+$$
+S_i(p_k)\ge r_i-L_i\rho^k.
 $$
 
-with integer rounding determined by the strictness of the event. If $L_i\le\delta$, the condition already holds at $k=0$. If the fixed-cycle margin is strictly positive, use that reserve first; the zero-reserve boundary case is the more delicate limiting case.
+For a lowered threshold $r_i-\delta$, the condition $L_i\rho^k<\delta$ therefore implies $S_i(p_k)>r_i-\delta$. The index condition
+
+$$
+k>\frac{\log(L_i/\delta)}{\log(1/\rho)}
+$$
+
+is a **latest-crossing bound**: under the unchanged-pattern and stress-envelope hypotheses, the lowered threshold has been exceeded by cycle $k$. It is not a lower bound on the number of safe cycles. The smallest integer satisfying the strict inequality is $\lfloor \log(L_i/\delta)/\log(1/\rho)\rfloor+1$.
+
+A lower bound on safe cycles needs a lower bound on the stress gap $r_i-S_i(p_j)$ for every $0\le j\le k$, or a direct upper certificate $S_i(p_j)\le r_i-\delta$ for every such index. A contraction upper-deviation bound around a boundary fixed cycle does not provide that. In particular, if the invariant set contains $p^*$ and $S_i(p^*)=r_i$, no positive uniform safe horizon exists after lowering the threshold: the fixed-point initial state already violates the reduced limit at cycle zero.
+
+If the fixed-cycle reserve is positive, write $m_i=r_i-S_i(p^*)>0$. The upper side of the two-sided estimate gives $S_i(p_k)\le S_i(p^*)+L_i\rho^k$. Thus $L_i\rho^k\le m_i-\delta$ certifies that cycle $k$ and all later cycles are below the lowered threshold, provided $m_i>\delta$; the transient cycles before $k$ still require separate checking. A one-sided estimate $S_i(p_k)\le S_i(p^*)+L_i\rho^k$ alone can certify this eventual-safety direction, but it cannot certify threshold crossing.
 
 ## 8. Two-slip boundary regression
 
