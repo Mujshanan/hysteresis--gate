@@ -172,4 +172,4 @@ The three standalone low/intermediate/high-regime verifier scripts used in this 
 - \`verify_profilecontrol_intermediate_branch.py\`: \`f6565c01e968b861afe5c0b381c41cbcd3a39979068c3048ca803033ad7ca80a\`
 - \`verify_profilecontrol_high_regimes.py\`: \`d502aa36346acb4091c6f65c48051012b0b3bfbbf3047316cbab285b1e3cf756\`
 
-The stage certificate and analytic-verifier file digests are preserved in the archive's \`SHA256SUMS.txt\`. This note records the files' fingerprints and the results observed in this review; it does not claim the standalone scripts have already been committed alongside the archive.
+The stage certificate and analytic-verifier file digests are preserved in the archive's \`SHA256SUMS.txt\`. The three standalone verifier scripts and a stage-bounded replay driver are now committed under `verification/profilecontrol/` on the review branch, with a README and SHA-256 manifest. The larger source/certificate archive itself remains in the user's Library and is not yet mirrored into GitHub; it is distinct from the smaller root-level certificate ZIP.
