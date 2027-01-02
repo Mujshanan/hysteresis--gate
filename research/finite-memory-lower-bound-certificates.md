@@ -123,3 +123,7 @@ The generated tree may be exponential. The verifier remains the proof boundary. 
 ### Generator test replay
 
 On current head `abadae55db678974f934b0e4ed8cf3675587e013`, workflow run `53265396998` has passed `python-tests`, `regime-event-certification`, and `event-derivative-certification`; `krawczyk-certification` remains in progress. The Python job reports **57 repository-wide tests passed**, including all four new generator tests. The earlier code head `e8e63ee59a59f16721948883c5705690411c9de3` passed all four jobs, including Krawczyk certification.
+
+### Expanded generator regression result
+
+On code head `fd267dde76b71b49b0d6656a6ea8c2db4b2673f4`, workflow run `53265542448` reports **59 repository-wide Python tests passed**. The finite-memory components now contribute 32 tests: 17 solver, 9 verifier, and 6 generator. The added generator cases exercise a three-label instance (complete two-label assignment tree) and a response-width rejection witness, in addition to scope rejection and mutation/resource-limit checks. The other three certification jobs were still running at the time of this observation.
