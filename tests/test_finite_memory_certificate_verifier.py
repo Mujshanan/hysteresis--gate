@@ -146,14 +146,14 @@ class FiniteMemoryCertificateVerifierTests(unittest.TestCase):
         with self.assertRaises(WorkLimitExceeded):
             verify(bad, max_candidates=1)
 
-    def test_total_candidate_budget_is_checked_before_processing_next_leaf(self):
+    def test_total_candidate_budget_is_checked_before_processing_leaf(self):
         bad = copy.deepcopy(self.payload)
         # The single leaf needs one candidate. A zero remaining budget must abstain
         # before malformed rejection rows are inspected.
         leaf = bad["refutation_tree"]["children"]["0"]["children"]["0"]["children"]["0"]
         leaf["rejections"] = [{"malformed": True}]
         with self.assertRaises(WorkLimitExceeded):
-            verify(bad, max_total_candidates=0)
+            verify(bad, max_total_candidates=1)
 
     def test_candidate_iterator_covers_exact_power_set_without_duplicates(self):
         from verify_finite_memory_certificate import Instance
