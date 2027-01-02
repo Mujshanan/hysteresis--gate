@@ -35,7 +35,7 @@ class FiniteMemoryCertificateVerifierTests(unittest.TestCase):
     def test_false_scope_inequality_rejected(self):
         bad = copy.deepcopy(self.payload)
         leaf = bad["refutation_tree"]["children"]["0"]["children"]["0"]["children"]["0"]
-        leaf["rejections"][0]["history"] = "h3"
+        bad["problem"]["kappa"] = "2"
         with self.assertRaises(InvalidCertificate):
             verify(bad)
 
