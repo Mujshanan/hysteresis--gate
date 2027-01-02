@@ -568,3 +568,26 @@ The finite checker now precomputes one compatibility graph per candidate retaine
 This implements the union-of-graphs characterization and avoids recomputing scope and pairwise response tests for every history block. A separate compatibility-check work limit returns ABSTAIN. Retained sets are visited in descending size and deterministic order, preserving the prior largest-retained-set tie-break.
 
 Regression evidence: the test suite now compares the precomputed graph result against direct retained-set enumeration for every nonempty subset of the three-history example. It also tests ABSTAIN on compatibility-check exhaustion. Local replay: 13/13 tests pass. The sample precomputes six nonempty graphs, checks eight retained candidates and three history pairs, and returns the same exact two-label/one-bit result. This is a small correctness regression, not a general performance benchmark; worst-case complexity remains exponential.
+
+
+## 33. Scope-factor correction: the common-core inclusion gives a kappa bound
+
+An earlier addendum stated the generic pairwise bound \(d_H(A_1,A_2)\le2\kappa\), by the triangle inequality through the retained set. That is valid but not sharp under the actual definition, because the retained set is required to be a subset of both admissibility sets.
+
+If \(G\subseteq A_1\cap A_2\) and \(d_H(A_i,G)\le\kappa\), then \(G\subseteq A_1\cap A_2\subseteq A_i\). By monotonicity of distance to nested sets,
+
+\[
+d_H(A_i,A_1\cap A_2)\le d_H(A_i,G)\le\kappa.
+\]
+
+Hence
+
+\[
+\boxed{
+s_{\cap}(A_1,A_2)\le\kappa,
+\qquad
+d_H(A_1,A_2)\le s_{\cap}(A_1,A_2)\le\kappa.
+}
+\]
+
+The earlier \(2\kappa\) statement remains a valid but weaker consequence and is superseded as the sharp pairwise bound. The common-core Borsuk–Ulam obstruction already used \(s_{\cap}\le\kappa\), so its threshold and the exact disk benchmark are unchanged.
