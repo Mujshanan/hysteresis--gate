@@ -606,3 +606,14 @@ then it is a universal feasible retained core. Every other permitted retained se
 The implementation now detects this condition and precomputes only the mandatory-core graph for minimum-label search. For each final label block, it separately searches for the largest feasible retained set so the output preserves optional futures when possible. A compatibility-check limit and final retained-set limit still return ABSTAIN.
 
 Local replay: 15/15 tests pass. Regression covers equivalence with direct retained-set enumeration in mandatory-core mode and verifies that the final per-block output restores a larger optional retained set when available. This is an exact fast path, not a worst-case complexity improvement for instances where the mandatory core fails the scope bound.
+
+
+## 35. Exact greedy coloring for one mandatory future
+
+In fixed mandatory-core mode, suppose the mandatory set contains exactly one future \(e_0\). Every history is a scalar point \(x_h=\Phi_{e_0}(h)\). A label block is feasible exactly when its scalar response range is at most \(\tau\).
+
+Sort histories by \(x_h\), breaking ties by ID. Repeatedly take the smallest unassigned value \(a\) and place every remaining history with \(x_h\le a+\tau\) into the next label. This greedy interval partition is optimal: any feasible block containing the smallest remaining point is contained in \([a,a+\tau]\), so replacing it by the greedy block cannot increase the number of subsequent blocks.
+
+The checker now uses this \(O(n\log n)\) coloring path when the mandatory-core condition holds and there is exactly one mandatory future. It still performs a final retained-set selection per label block to preserve optional futures when possible. The minimal forbidden hyperedges are exactly the incompatible response pairs.
+
+Local regression: 12 seeded scalar instances agree with exhaustive hypergraph coloring, and an optional-future case verifies that the final block retains the optional future when safe. Worst-case complexity for multiple mandatory futures or a non-universal mandatory core remains unchanged.
