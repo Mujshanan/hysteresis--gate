@@ -26,6 +26,28 @@ class FiniteMemoryCertificateGeneratorTests(unittest.TestCase):
         second = CertificateGenerator(self.problem).generate()
         self.assertEqual(first, second)
 
+    def test_three_label_instance_builds_complete_two_label_tree(self):
+        payload = json.loads(FIXTURE.read_text(encoding="utf-8"))
+        payload["kappa"] = "0"
+        generated = CertificateGenerator(Problem(payload)).generate()
+        result = verify(generated)
+        self.assertEqual(result["minimum_labels"], 3)
+        self.assertGreater(result["refutation_tree_nodes"], 4)
+
+    def test_response_rejection_round_trips(self):
+        payload = {
+            "history_ids": ["h1", "h2"], "future_ids": ["m"],
+            "mandatory_futures": ["m"],
+            "admissible": {"h1": ["m"], "h2": ["m"]},
+            "responses": {"h1": {"m": "0"}, "h2": {"m": "2"}},
+            "future_distance": [["0"]], "tau": "1", "kappa": "0"
+        }
+        generated = CertificateGenerator(Problem(payload)).generate()
+        result = verify(generated)
+        self.assertEqual(result["minimum_labels"], 2)
+        leaf = generated["refutation_tree"]["children"]["0"]["children"]["0"]
+        self.assertEqual(leaf["rejections"][0]["kind"], "response")
+
     def test_tree_generation_limit_abstains(self):
         generator = CertificateGenerator(self.problem, max_tree_nodes=1)
         with self.assertRaises(GenerationLimitExceeded):
