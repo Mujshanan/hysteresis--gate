@@ -84,3 +84,16 @@ Until this verifier exists and is independently replayed, the general finite sol
 The decision-tree construction assumes k=M-1 is positive. Handle M=1 separately: because the declared history universe is nonempty, every partition requires at least one nonempty block, so M* >= 1 without a refutation tree. The upper-bound witness with one feasible block then proves M*=1. A verifier must reject M=0 and must not attempt to construct a zero-branch tree.
 
 For M >= 2, k >= 1 and the full k-way branching construction above applies.
+
+## 8. Initial verifier implementation and fixture
+
+The first independent verifier is now implemented at `verify_finite_memory_certificate.py`. It reads the problem instance, a feasible upper-bound partition, and (for M>=2) a lower-bound assignment tree. It independently validates the metric and exact rational data, checks the upper witness, derives every candidate retained set for each refutation leaf, and checks one strict scope or response rejection for every candidate. It does not call the optimization solver or consume its hyperedge list.
+
+The fixture `examples/three_history_optimality_certificate.json` proves the three-history example has exactly two labels:
+- the upper witness uses blocks {h1,h2} retaining {m,a}, and {h3} retaining {m,b,c};
+- the one-label tree assigns h1,h2,h3 to the only label;
+- the final block has the sole candidate retained set {m}, rejected by the exact scope value 2 > kappa=1.
+
+The verifier has regression tests for valid replay, missing branch, missing retained-set rejection, false strict inequality, noncanonical branch order, invalid upper partition, the M=1 base case, float rejection, and resource-limit abstention. Verification work limits return ABSTAIN rather than a false lower-bound conclusion.
+
+This is an initial executable implementation and tiny fixture, not yet an independently observed successful CI replay. The next acceptance gate is that the repository's exact-rational test workflow passes on the new head, followed by mutation testing and review of the verifier's trusted code surface.
