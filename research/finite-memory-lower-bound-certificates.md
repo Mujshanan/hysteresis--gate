@@ -157,3 +157,16 @@ The change is on branch research/certified-forgetting-memory-core-2027-01-02, la
 The verifier now validates identifier element types before applying set/deduplication operations. This ensures malformed JSON values such as nested lists in mandatory-future IDs, admissibility lists, or upper-bound history lists are rejected as invalid certificates rather than leaking a raw Python TypeError from those operations.
 
 Three adversarial tests cover those cases. Latest code head is `3bce423c68d041549f68d77de855ba51d6396dba`. No workflow run was returned for this head, so these tests remain unverified by CI. The aggregate candidate-budget test and these parser tests must be included in the next complete replay.
+
+
+## 11. Restricted-growth refutation trees (label-symmetry reduction)
+
+A further proof-tree audit identified avoidable duplication: the previous tree enumerated all k=M-1 labeled choices at every history, even though renaming labels leaves feasibility unchanged. The generator and verifier now support a symmetry-reduced tree using restricted-growth assignments.
+
+For a partial assignment whose used labels are 0,...,r-1, the next history may receive only one of 0,...,min(k-1,r). Thus the first history is forced to label 0; a new label can be introduced only in first-appearance order. Every unlabeled partition into at most k blocks has exactly one such canonical encoding. Since the obstruction predicate depends only on the monochromatic blocks, refuting every restricted-growth assignment is equivalent to refuting every ordinary k-label assignment.
+
+The verifier preserves compatibility with older fully labeled trees (the default when the metadata is absent) and checks the exact permitted child-key set for restricted-growth trees. Generator output marks the root with label_symmetry = restricted-growth.
+
+Let S(d,j) denote a Stirling number of the second kind. At depth d, the unpruned symmetry-reduced tree has at most sum_{j=0}^{min(k,d)} S(d,j) nodes; the leaf count is sum_{j=1}^{min(k,n)} S(n,j). The old fully labeled tree has k^d nodes at depth d. These are structural worst-case counts, not measured benchmark results. Early infeasible-block pruning can reduce either tree further.
+
+Regression coverage now asserts the restricted-growth metadata, forced first label, and rejection of an extra unused root label. Latest code head after this change is  f5d54678a615f0bf2a7b0351f55a0c6c7ef4de2f; the tests and verifier changes are not yet covered by a returned CI run. The finite optimality claim remains exactly the same; only the completeness proof tree representation is smaller.
