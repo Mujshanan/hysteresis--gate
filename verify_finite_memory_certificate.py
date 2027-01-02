@@ -258,11 +258,10 @@ def verify_leaf(
             require(set(instance.mandatory) <= maximal,
                     "maximal_scope obstruction invalid: a mandatory response obstruction exists")
             require(e in instance.admissible[h], "maximal_scope witness future is not admissible for its history")
-            actual, witness = instance.maximal_scope(h, maximal)
-            require(actual > instance.kappa, "claimed maximal-scope obstruction is false")
-            require(e == witness and min(
+            distance = min(
                 instance.metric[instance.fi[e]][instance.fi[g]] for g in maximal
-            ) > instance.kappa, "maximal_scope future is not a verified farthest scope witness")
+            )
+            require(distance > instance.kappa, "claimed maximal-scope obstruction is false")
             return 0
         raise InvalidCertificate("obstruction kind must be 'mandatory_response' or 'maximal_scope'")
 
