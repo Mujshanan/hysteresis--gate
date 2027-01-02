@@ -363,3 +363,14 @@ For numerical support uncertainty, include every possible support and recheck th
 If admissibility changes at a non-clopen threshold, a globally admissibility-homogeneous open cover may not exist even though a safe summary does. Preserve admissibility with a continuous statistic \(g:\mathcal H\to\mathbb R^r\) satisfying equal-\(g\) implies equal admissibility. Combine it with partition-of-unity coordinates \(\varphi\) into a nerve. For each level \(s\) and realized support \(\sigma\), certify the compact region \(H_{s,\sigma}=\{h:g(h)=s,\ \varphi_i(h)=0\text{ outside }\sigma\}\) with a common retained future set, scope bound and response-width bound. If the nerve embeds in \(\mathbb R^d\), the joint summary has \(r+d\) coordinates and is safe.
 
 The retained sets are now parameterized by \(s\); finite implementation requires uniform enclosures or a certified subdivision of the margin domain. This is a sufficient construction, not a minimum-dimension theorem.
+
+
+## 18. General forbidden-pair topological lower bound
+
+Let \(\mathcal B\) be a compact symmetric subset of the deleted product \((\mathcal H\times\mathcal H)\setminus\Delta\), consisting only of pairs violating either the common-core scope condition \(s_{\cap}\le\kappa\) or mandatory response bound \(d_M\le\tau\). A safe \(q\)-coordinate summary cannot merge any pair in \(\mathcal B\), so normalized differences \(f(h_1,h_2)=(K(h_1)-K(h_2))/\|K(h_1)-K(h_2)\|\) define an odd map \(\mathcal B\to S^{q-1}\).
+
+Define the \(\mathbb Z_2\)-index as the least \(n\ge1\) admitting an equivariant map to \(S^{n-1}\), or infinity if none exists. Then \(q_{\mathrm{narrow}}^*\ge\operatorname{ind}_{\mathbb Z_2}(\mathcal B)\). The antipodal-sphere obstruction is a special case. Constructing a useful compact bad-pair set and computing its index remain open.
+
+## 19. Limitation of feasible open covers
+
+The feasible-open-cover theorem is a sufficient upper construction, not a characterization. In the disk model the identity summary is exactly safe, yet for \(\kappa<1\) no open neighbourhood crossing the admissibility threshold \(x=0\) is itself feasible. Thus the open-cover method can fail even when a safe summary exists. Preserve an admissibility margin \(g\) explicitly and use the margin-stratified construction; failure of the open-cover search is not an impossibility proof.
