@@ -105,3 +105,17 @@ On commit `e8e63ee59a59f16721948883c5705690411c9de3`, workflow run `53265149767`
 ### Completed CI result
 
 The same workflow run `53265149767` subsequently completed successfully on code head `e8e63ee59a59f16721948883c5705690411c9de3). All four jobs passed, including `krawczyk-certification`. The repository-wide Python test job reports **53 tests passed**; the two finite-memory test modules contribute 26 of those (17 solver and 9 verifier tests). This is the first confirmed automated replay of the independent verifier fixture on the PR branch. Later documentation-only commits are not covered by that exact-head run.
+
+## 9. Certificate generator
+
+The companion generator is now implemented at `generate_finite_memory_certificate.py`. It calls the exact finite solver to propose the minimum label count and upper-bound blocks, then recursively enumerates every assignment of M-1 labels in canonical history order. At each partial node it prunes only when a monochromatic block is already infeasible. For each such leaf it enumerates every candidate retained set and emits an exact scope or response rejection witness.
+
+The generator's output status is deliberately `GENERATED_UNVERIFIED`. It must be passed to the independent verifier; solver output is not trusted as a proof. Generator tree-node and total leaf-candidate limits produce ABSTAIN.
+
+Regression tests:
+- generate the three-history certificate and replay it through the independent verifier;
+- require deterministic output across repeated runs;
+- require tree-limit exhaustion to raise ABSTAIN-worthy `GenerationLimitExceeded`;
+- verify the M=1 base case emits no zero-label tree.
+
+The generated tree may be exponential. The verifier remains the proof boundary. The generator has been added to the repository, but its new tests await the next Actions run.
