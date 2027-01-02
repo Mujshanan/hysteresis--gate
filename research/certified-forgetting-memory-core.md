@@ -453,3 +453,20 @@ The problem is in NP: a certificate is a partition into at most \(M\) blocks and
 It is NP-hard even with identical admissibility for every history, all futures mandatory, \(\kappa=0\), and fixed \(\tau=1/2\). Reduce graph colouring: for each vertex \(v\), create history \(h_v\); for each graph edge \(e=\{u,v\}\), create mandatory future \(q_e\), plus a constant-response dummy future. On \(q_e\), set responses to \(0\) at \(h_u\), \(1\) at \(h_v\), and \(1/2\) at every other history. Use a discrete future metric. A label block has response width at most \(1/2\) exactly when it contains no graph edge internally, i.e. exactly when it is an independent set. Therefore minimum safe labels equal graph chromatic number. This proves NP-completeness of the finite decision problem.
 
 **Consequence:** exact finite minimum-memory search is exponential in the worst case unless P=NP. The checker has bounded exact-search limits and returns ABSTAIN on exhaustion. This is not a complexity claim about the continuous nonlinear summary problem.
+
+
+## 25. Union-of-compatibility-graphs representation
+
+For a fixed retained future set \(G\), define eligible histories
+
+\[
+V_G=\{h:G\subseteq\mathcal A(h),\ d_H(\mathcal A(h),G)\le\kappa\}.
+\]
+
+On \(V_G\), connect \(h,h'\) when \(D_G(h,h')=\sup_{e\in G}|\Phi_e(h)-\Phi_e(h')|>\tau\). Call the resulting incompatibility graph \(\Gamma_G\).
+
+A finite block \(S\) is feasible exactly when there exists a retained set \(G\) for which \(S\subseteq V_G\) and \(S\) is independent in \(\Gamma_G\). Scope is a vertex eligibility condition; response width is pairwise compatibility for that fixed G.
+
+If G is fixed (in particular, every future mandatory), the problem is ordinary graph colouring. If each label may select its own G, feasible blocks are the union of independent-set families over several graphs; that union need not be the independent-set family of one graph, and minimal forbidden hyperedges may have size greater than two.
+
+This also suggests an implementation optimization: precompute eligible-history masks and incompatibility graphs per retained set, then test blocks against those structures. The current reference checker uses direct exact enumeration; this precomputation is not yet implemented.
