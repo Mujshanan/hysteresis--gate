@@ -97,3 +97,7 @@ The fixture `examples/three_history_optimality_certificate.json` proves the thre
 The verifier has regression tests for valid replay, missing branch, missing retained-set rejection, false strict inequality, noncanonical branch order, invalid upper partition, the M=1 base case, float rejection, and resource-limit abstention. Verification work limits return ABSTAIN rather than a false lower-bound conclusion.
 
 This is an initial executable implementation and tiny fixture, not yet an independently observed successful CI replay. The next acceptance gate is that the repository's exact-rational test workflow passes on the new head, followed by mutation testing and review of the verifier's trusted code surface.
+
+### Current CI observation
+
+On commit `e8e63ee59a59f16721948883c5705690411c9de3`, workflow run `53265149767` executed the expanded test suite. The `python-tests`, `regime-event-certification`, and `event-derivative-certification` jobs passed. At the time of this update, `krawczyk-certification` was still running; no conclusion is claimed for that job. The Python test job therefore provides an automated replay of all 26 unit tests, including the nine new verifier tests.
