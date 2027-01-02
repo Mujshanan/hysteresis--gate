@@ -76,5 +76,67 @@ class FiniteMemoryCertificateVerifierTests(unittest.TestCase):
             verify(bad)
 
 
+    def test_total_candidate_limit_counts_across_all_refutation_leaves(self):
+        problem = {
+            "history_ids": ["h1", "h2", "h3"],
+            "future_ids": ["m"],
+            "mandatory_futures": ["m"],
+            "admissible": {h: ["m"] for h in ("h1", "h2", "h3")},
+            "responses": {"h1": {"m": "0"}, "h2": {"m": "2"}, "h3": {"m": "4"}},
+            "future_distance": [["0"]],
+            "tau": "1",
+            "kappa": "0",
+        }
+
+        def leaf(h1, h2):
+            return {
+                "type": "infeasible",
+                "block": [h1, h2],
+                "rejections": [{
+                    "retained_futures": ["m"], "kind": "response",
+                    "future": "m", "history_1": h1, "history_2": h2,
+                }],
+            }
+
+        tree = {
+            "type": "branch", "history": "h1",
+            "children": {
+                "0": {
+                    "type": "branch", "history": "h2",
+                    "children": {
+                        "0": leaf("h1", "h2"),
+                        "1": {
+                            "type": "branch", "history": "h3",
+                            "children": {"0": leaf("h1", "h3"), "1": leaf("h2", "h3")},
+                        },
+                    },
+                },
+                "1": {
+                    "type": "branch", "history": "h2",
+                    "children": {
+                        "0": {
+                            "type": "branch", "history": "h3",
+                            "children": {"0": leaf("h2", "h3"), "1": leaf("h1", "h3)},
+                        },
+                        "1": leaf("h1", "h2"),
+                    },
+                },
+            },
+        }
+        payload = {
+            "problem": problem,
+            "upper_bound": {"blocks": [
+                {"histories": [h], "retained_futures": ["m"]}
+                for h in ("h1", "h2", "h3")
+            ]},
+            "refutation_tree": tree,
+        }
+        result = verify(payload)
+        self.assertEqual(result["refutation_candidate_records"], 6)
+        with self.assertRaises(WorkLimitExceeded):
+            verify(payload, max_total_candidates=5)
+
+
+
 if __name__ == "__main__":
     unittest.main()
