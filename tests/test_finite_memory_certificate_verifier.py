@@ -240,10 +240,11 @@ class FiniteMemoryCertificateVerifierTests(unittest.TestCase):
         compact = copy.deepcopy(self.payload)
         # Make the mandatory future response-incompatible on h1,h2.
         compact["problem"]["responses"]["h2"]["m"] = "2"
-        # A valid upper bound uses singleton blocks, avoiding the incompatible pair.
+        compact["problem"]["responses"]["h3"]["m"] = "2"
+        # Two blocks suffice: h1 alone, and the response-compatible pair h2,h3.
         compact["upper_bound"]["blocks"] = [
-            {"histories": [h], "retained_futures": ["m"]}
-            for h in ("h1", "h2", "h3")
+            {"histories": ["h1"], "retained_futures": ["m"]},
+            {"histories": ["h2", "h3"], "retained_futures": ["m"]}
         ]
         leaf = compact["refutation_tree"]["children"]["0"]["children"]["0"]["children"]["0"]
         leaf.pop("rejections")
@@ -275,6 +276,43 @@ class FiniteMemoryCertificateVerifierTests(unittest.TestCase):
         }
         with self.assertRaises(InvalidCertificate):
             verify(compact)
+
+
+    def test_maximal_set_theorem_matches_exhaustive_search_on_all_fixture_blocks(self):
+        from itertools import combinations
+        from verify_finite_memory_certificate import Instance
+
+        for altered in (False, True):
+            raw = copy.deepcopy(self.payload["problem"])
+            if altered:
+                raw["responses"]["h2"]["m"] = "1"
+            instance = Instance(raw)
+            histories = instance.histories
+            for size in range(1, len(histories) + 1):
+                for block in combinations(histories, size):
+                    common = set(instance.futures)
+                    for h in block:
+                        common.intersection_update(instance.admissible[h])
+                    optional = sorted(common - set(instance.mandatory))
+                    brute_feasible = False
+                    for mask in range(1 << len(optional)):
+                        retained = frozenset(instance.mandatory) | frozenset(
+                            optional[i] for i in range(len(optional)) if (mask >> i) & 1
+                        )
+                        if (instance.width(block, retained) <= instance.tau
+                            and all(instance.scope(h, retained) <= instance.kappa for h in block)):
+                            brute_feasible = True
+                            break
+
+                    maximal = instance.maximal_retained(block)
+                    canonical_feasible = (
+                        set(instance.mandatory) <= maximal
+                        and all(instance.scope(h, maximal) <= instance.kappa for h in block)
+                    )
+                    self.assertEqual(
+                        canonical_feasible, brute_feasible,
+                        msg=f"maximal-set mismatch for block={block}, altered={altered}",
+                    )
 
 
 if __name__ == "__main__":
