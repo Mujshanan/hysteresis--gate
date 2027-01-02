@@ -492,3 +492,26 @@ This is a finite-algorithm trust boundary, not a continuous-mechanics theorem.
 If \(\mathcal H\) is connected and the finite label set \(\{1,\ldots,M\}\) has the discrete topology, every continuous map \(K:\mathcal H\to\{1,\ldots,M\}\) is constant: the continuous image of a connected space is connected, while a finite discrete space has only singleton connected subsets.
 
 Therefore the finite hypergraph checker solves the exact label problem on the declared finite/discrete history universe only. It does not establish bit complexity for a connected continuous mechanics domain. Nontrivial finite coding of such a domain requires a quantization/piecewise representation with explicit cell coverage, boundary treatment and quantization-error bounds, or a continuous real-valued summary followed by a separately analyzed encoder.
+
+
+## 28. Quantizing a continuous summary into finite bits
+
+Finite labels on a connected continuous history domain are discontinuous, but a two-stage representation is possible: first compute a continuous summary \(K:\mathcal H\to\mathbb R^q\), then apply a finite quantizer \(Q\).
+
+Assume admissibility factors through \(K\), with finitely many admissibility signatures \(A_1,\ldots,A_R\), and assume
+
+\[
+d(h_1,h_2)\le\tau_0+L\|K(h_1)-K(h_2)\|_2
+\]
+
+whenever admissibility matches. For each admissibility stratum \(\mathcal H_r\), cover \(K(\mathcal H_r)\) by \(N_r\) balls of radius \(\delta/2\). Label a history by its stratum and a deterministic covering-ball assignment. Equal labels then imply identical admissibility and \(\|K(h_1)-K(h_2)\|_2\le\delta\). Thus
+
+\[
+W_Q\le\tau_0+L\delta,
+\qquad
+M\le\sum_{r=1}^R N_r,
+\qquad
+b\le\left\lceil\log_2\sum_r N_r\right\rceil.
+\]
+
+The quantizer is not continuous; the underlying summary \(K\) remains continuous. This theorem bridges continuous summary dimension to finite bit storage without contradicting the connected-domain obstruction. Infinite admissibility signatures or unresolved threshold cells require additional structure or narrowing.
