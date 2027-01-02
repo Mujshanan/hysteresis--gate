@@ -36,6 +36,9 @@ class FiniteScopeMemoryTests(unittest.TestCase):
         self.assertEqual(result["minimum_labels"], 2)
         self.assertEqual(result["fixed_length_bits"], 1)
         self.assertEqual(result["minimal_forbidden_hyperedges"], [["h1", "h2", "h3"]])
+        self.assertEqual(result["scope_loss_metric"], "Hausdorff distance in the supplied future metric")
+        first_block = result["blocks"][0]
+        self.assertEqual(first_block["excluded_futures_by_history"], {"h1": ["b"], "h2": ["c"]})
         for pair in (("h1", "h2"), ("h1", "h3"), ("h2", "h3")):
             self.assertIsNotNone(solver.block_certificate(pair))
         self.assertIsNone(solver.block_certificate(("h1", "h2", "h3")))
