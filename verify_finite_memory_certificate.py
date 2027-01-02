@@ -122,21 +122,32 @@ class Instance:
             for e in retained
         )
 
-    def candidates(self, block: tuple[str, ...]) -> list[frozenset[str]]:
+    def candidate_count(self, block: tuple[str, ...]) -> int:
+        common = set(self.futures)
+        for h in block:
+            common.intersection_update(self.admissible[h])
+        require(set(self.mandatory) <= common, "block has no common mandatory future")
+        optional_count = len(common - set(self.mandatory))
+        count = 1 << optional_count
+        if count > self.max_candidates:
+            raise WorkLimitExceeded("retained-set verification exceeds candidate limit")
+        return count
+
+    def iter_candidates(self, block: tuple[str, ...]):
+        """Yield every retained set without materializing the 2^r candidate family."""
         common = set(self.futures)
         for h in block:
             common.intersection_update(self.admissible[h])
         require(set(self.mandatory) <= common, "block has no common mandatory future")
         optional = sorted(common - set(self.mandatory))
-        if len(optional) >= self.max_candidates.bit_length() or (1 << len(optional)) > self.max_candidates:
+        count = 1 << len(optional)
+        if count > self.max_candidates:
             raise WorkLimitExceeded("retained-set verification exceeds candidate limit")
-        out = []
-        for mask in range(1 << len(optional)):
-            retained = frozenset(self.mandatory) | frozenset(
+        mandatory = frozenset(self.mandatory)
+        for mask in range(count):
+            yield mandatory | frozenset(
                 optional[i] for i in range(len(optional)) if (mask >> i) & 1
             )
-            out.append(retained)
-        return out
 
 
 def verify_block(instance: Instance, block: tuple[str, ...], retained: frozenset[str]) -> None:
@@ -172,7 +183,13 @@ def verify_upper(instance: Instance, upper: dict[str, Any]) -> int:
     return len(blocks)
 
 
-def verify_leaf(instance: Instance, assigned: dict[str, int], leaf: dict[str, Any]) -> int:
+def verify_leaf(
+    instance: Instance,
+    assigned: dict[str, int],
+    leaf: dict[str, Any],
+    *,
+    remaining_total_candidates: int,
+) -> int:
     block = leaf.get("block")
     rows = leaf.get("rejections")
     require(isinstance(block, list) and block, "refutation leaf needs a nonempty block")
@@ -181,8 +198,14 @@ def verify_leaf(instance: Instance, assigned: dict[str, int], leaf: dict[str, An
     require(set(block) <= set(assigned), "leaf block contains an unassigned history")
     labels = {assigned[h] for h in block}
     require(len(labels) == 1, "leaf block is not monochromatic")
-    candidates = instance.candidates(tuple(block))
     require(isinstance(rows, list), "leaf rejections must be a list")
+    candidate_count = instance.candidate_count(tuple(block))
+    if candidate_count > remaining_total_candidates:
+        raise WorkLimitExceeded("total retained-set verification records exceed candidate limit")
+
+    # Keep only the supplied rejection index. The expected 2^r candidate family
+    # is generated one member at a time below rather than materialized as both
+    # a list and a second set.
     indexed: dict[tuple[str, ...], dict[str, Any]] = {}
     for row in rows:
         require(isinstance(row, dict), "rejection row must be an object")
@@ -193,11 +216,13 @@ def verify_leaf(instance: Instance, assigned: dict[str, int], leaf: dict[str, An
         key = tuple(sorted(gs))
         require(key not in indexed, "duplicate retained-set rejection")
         indexed[key] = row
-    expected = {tuple(sorted(g)) for g in candidates}
-    require(set(indexed) == expected, "leaf rejection table omits or adds a candidate retained set")
 
-    for retained in candidates:
-        row = indexed[tuple(sorted(retained))]
+    require(len(indexed) == candidate_count,
+            "leaf rejection table has the wrong number of candidate retained sets")
+
+    for retained in instance.iter_candidates(tuple(block)):
+        row = indexed.get(tuple(sorted(retained)))
+        require(row is not None, "leaf rejection table omits a candidate retained set")
         kind = row.get("kind")
         if kind == "scope":
             h = row.get("history")
@@ -239,9 +264,12 @@ def verify_tree(
         require(isinstance(node, dict), "tree node must be an object")
         kind = node.get("type")
         if kind == "infeasible":
-            total_candidates += verify_leaf(instance, assigned, node)
-            if total_candidates > max_total_candidates:
-                raise WorkLimitExceeded("total retained-set verification records exceed candidate limit")
+            remaining_budget = max_total_candidates - total_candidates
+            verified_here = verify_leaf(
+                instance, assigned, node,
+                remaining_total_candidates=remaining_budget,
+            )
+            total_candidates += verified_here
             return
         require(kind == "branch", "tree node type must be branch or infeasible")
         remaining = [h for h in expected_order if h not in assigned]
