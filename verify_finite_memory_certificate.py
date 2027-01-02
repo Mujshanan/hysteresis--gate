@@ -228,7 +228,7 @@ def verify_tree(
     total_candidates = 0
     expected_order = list(instance.histories)
     label_symmetry = tree.get("label_symmetry", "fully-labeled")
-    require(label_symmetry in {"fully-labeled", "restricted-growth"},
+    require(isinstance(label_symmetry, str) and label_symmetry in {"fully-labeled", "restricted-growth"},
             "label_symmetry must be fully-labeled or restricted-growth")
 
     def visit(node: dict[str, Any], assigned: dict[str, int]) -> None:
