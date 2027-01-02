@@ -1,0 +1,114 @@
+from fractions import Fraction as F
+import unittest
+
+from finite_scope_memory import InputError, Limits, Problem, Solver, WorkLimitExceeded
+
+
+def triple_payload(kappa="1"):
+    futures = ["m", "a", "b", "c"]
+    admissible = {
+        "h1": ["m", "a", "b"],
+        "h2": ["m", "a", "c"],
+        "h3": ["m", "b", "c"],
+    }
+    return {
+        "history_ids": ["h1", "h2", "h3"],
+        "future_ids": futures,
+        "mandatory_futures": ["m"],
+        "admissible": admissible,
+        "responses": {h: {e: "0" for e in A} for h, A in admissible.items()},
+        "future_distance": [
+            ["0", "2", "2", "2"],
+            ["2", "0", "1", "1"],
+            ["2", "1", "0", "1"],
+            ["2", "1", "1", "0"],
+        ],
+        "tau": "0",
+        "kappa": kappa,
+    }
+
+
+class FiniteScopeMemoryTests(unittest.TestCase):
+    def test_pairwise_feasible_but_triple_is_hyperedge(self):
+        solver = Solver(Problem(triple_payload()))
+        result = solver.solve()
+        self.assertEqual(result["status"], "CERTIFIED")
+        self.assertEqual(result["minimum_labels"], 2)
+        self.assertEqual(result["fixed_length_bits"], 1)
+        self.assertEqual(result["minimal_forbidden_hyperedges"], [["h1", "h2", "h3"]])
+        for pair in (("h1", "h2"), ("h1", "h3"), ("h2", "h3")):
+            self.assertIsNotNone(solver.block_certificate(pair))
+        self.assertIsNone(solver.block_certificate(("h1", "h2", "h3")))
+
+    def test_larger_scope_budget_allows_single_label(self):
+        result = Solver(Problem(triple_payload(kappa="2"))).solve()
+        self.assertEqual(result["minimum_labels"], 1)
+        self.assertEqual(result["fixed_length_bits"], 0)
+
+    def test_zero_scope_forces_distinct_admissibility_groups(self):
+        result = Solver(Problem(triple_payload(kappa="0"))).solve()
+        self.assertEqual(result["minimum_labels"], 3)
+
+    def test_response_width_can_force_separate_labels(self):
+        payload = triple_payload(kappa="2")
+        payload["responses"]["h1"]["m"] = "0"
+        payload["responses"]["h2"]["m"] = "2"
+        payload["responses"]["h3"]["m"] = "4"
+        payload["tau"] = "1"
+        self.assertEqual(Solver(Problem(payload)).solve()["minimum_labels"], 3)
+
+    def test_invalid_mandatory_future_rejected(self):
+        payload = triple_payload()
+        payload["admissible"]["h1"] = ["a", "b"]
+        with self.assertRaises(InputError):
+            Problem(payload)
+
+    def test_invalid_triangle_inequality_rejected(self):
+        payload = triple_payload()
+        payload["future_distance"][0][1] = "10"
+        payload["future_distance"][1][0] = "10"
+        with self.assertRaises(InputError):
+            Problem(payload)
+
+    def test_float_response_rejected(self):
+        payload = {
+            "history_ids": ["h"], "future_ids": ["m"], "mandatory_futures": ["m"],
+            "admissible": {"h": ["m"]}, "responses": {"h": {"m": 0.1}},
+            "future_distance": [["0"]], "tau": "0", "kappa": "0",
+        }
+        with self.assertRaises(InputError):
+            Problem(payload)
+
+    def test_float_metric_and_tolerance_rejected(self):
+        payload = triple_payload()
+        payload["future_distance"][0][1] = 0.1
+        with self.assertRaises(InputError):
+            Problem(payload)
+        payload = triple_payload()
+        payload["tau"] = 0.1
+        with self.assertRaises(InputError):
+            Problem(payload)
+
+    def test_retained_set_search_limit_abstains(self):
+        with self.assertRaises(WorkLimitExceeded):
+            Solver(Problem(triple_payload()), Limits(retained_candidates=1)).solve()
+
+    def test_coloring_limit_abstains(self):
+        with self.assertRaises(WorkLimitExceeded):
+            Solver(Problem(triple_payload()), Limits(coloring_nodes=1)).solve()
+
+    def test_exact_rational_strings_accepted(self):
+        payload = {
+            "history_ids": ["h1", "h2"],
+            "future_ids": ["m"], "mandatory_futures": ["m"],
+            "admissible": {"h1": ["m"], "h2": ["m"]},
+            "responses": {"h1": {"m": "1/3"}, "h2": {"m": "1/2"}},
+            "future_distance": [["0"]], "tau": "1/6", "kappa": "0",
+        }
+        result = Solver(Problem(payload)).solve()
+        self.assertEqual(result["minimum_labels"], 1)
+        self.assertEqual(result["blocks"][0]["response_width"], "1/6")
+
+
+if __name__ == "__main__":
+    unittest.main()
