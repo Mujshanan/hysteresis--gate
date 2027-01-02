@@ -215,5 +215,67 @@ class FiniteMemoryCertificateVerifierTests(unittest.TestCase):
 
 
 
+    def test_compact_maximal_scope_obstruction_verifies_without_subset_enumeration(self):
+        compact = copy.deepcopy(self.payload)
+        leaf = compact["refutation_tree"]["children"]["0"]["children"]["0"]["children"]["0"]
+        leaf.pop("rejections")
+        leaf["obstruction"] = {
+            "kind": "maximal_scope", "history": "h1", "future": "a"
+        }
+        result = verify(compact, max_candidates=1, max_total_candidates=1)
+        self.assertEqual(result["status"], "VERIFIED")
+        self.assertEqual(result["refutation_candidate_records"], 0)
+
+    def test_compact_maximal_scope_obstruction_rejects_false_witness(self):
+        compact = copy.deepcopy(self.payload)
+        leaf = compact["refutation_tree"]["children"]["0"]["children"]["0"]["children"]["0"]
+        leaf.pop("rejections")
+        leaf["obstruction"] = {
+            "kind": "maximal_scope", "history": "h1", "future": "m"
+        }
+        with self.assertRaises(InvalidCertificate):
+            verify(compact)
+
+    def test_compact_mandatory_response_obstruction_verifies(self):
+        compact = copy.deepcopy(self.payload)
+        # Make the mandatory future response-incompatible on h1,h2.
+        compact["problem"]["responses"]["h2"]["m"] = "2"
+        # A valid upper bound uses singleton blocks, avoiding the incompatible pair.
+        compact["upper_bound"]["blocks"] = [
+            {"histories": [h], "retained_futures": ["m"]}
+            for h in ("h1", "h2", "h3")
+        ]
+        leaf = compact["refutation_tree"]["children"]["0"]["children"]["0"]["children"]["0"]
+        leaf.pop("rejections")
+        leaf["obstruction"] = {
+            "kind": "mandatory_response", "future": "m",
+            "history_1": "h1", "history_2": "h2"
+        }
+        result = verify(compact, max_candidates=1, max_total_candidates=1)
+        self.assertEqual(result["status"], "VERIFIED")
+        self.assertEqual(result["minimum_labels"], 3)
+        self.assertEqual(result["refutation_candidate_records"], 0)
+
+    def test_compact_mandatory_response_rejects_nonmandatory_future(self):
+        compact = copy.deepcopy(self.payload)
+        leaf = compact["refutation_tree"]["children"]["0"]["children"]["0"]["children"]["0"]
+        leaf.pop("rejections")
+        leaf["obstruction"] = {
+            "kind": "mandatory_response", "future": "a",
+            "history_1": "h1", "history_2": "h2"
+        }
+        with self.assertRaises(InvalidCertificate):
+            verify(compact)
+
+    def test_compact_leaf_rejects_extra_legacy_rows(self):
+        compact = copy.deepcopy(self.payload)
+        leaf = compact["refutation_tree"]["children"]["0"]["children"]["0"]["children"]["0"]
+        leaf["obstruction"] = {
+            "kind": "maximal_scope", "history": "h1", "future": "a"
+        }
+        with self.assertRaises(InvalidCertificate):
+            verify(compact)
+
+
 if __name__ == "__main__":
     unittest.main()
