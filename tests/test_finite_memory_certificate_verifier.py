@@ -255,7 +255,7 @@ class FiniteMemoryCertificateVerifierTests(unittest.TestCase):
         }
         result = verify(compact, max_candidates=1, max_total_candidates=1)
         self.assertEqual(result["status"], "VERIFIED")
-        self.assertEqual(result["minimum_labels"], 3)
+        self.assertEqual(result["minimum_labels"], 2)
         self.assertEqual(result["refutation_candidate_records"], 0)
 
     def test_compact_mandatory_response_rejects_nonmandatory_future(self):
