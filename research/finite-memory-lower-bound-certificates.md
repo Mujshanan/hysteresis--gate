@@ -1,0 +1,80 @@
+# Portable lower-bound certificates for finite safe-memory labels
+
+## Purpose and scope
+
+The finite scope/response solver currently returns a feasible partition and retained set for each block, while minimum-label optimality depends on exhaustive search. This note specifies a portable certificate format that separates the upper-bound witness from a checkable lower-bound refutation.
+
+The construction applies only to a declared finite history/future universe with exact rational metric and response data. It does not prove coverage of a continuous history domain or physical model.
+
+## 1. Upper-bound witness
+
+For a claimed label count M, provide:
+- a partition H1,...,HM of the declared history IDs;
+- one retained future set Gj for each nonempty block Hj.
+
+A deterministic verifier checks, using exact rational arithmetic:
+1. the blocks are pairwise disjoint and cover every history exactly once;
+2. every mandatory future belongs to Gj;
+3. Gj is a subset of the common admissible set for Hj;
+4. for every h in Hj, d_H(A(h),Gj) <= kappa;
+5. for every retained future e in Gj, the response range across Hj is at most tau.
+
+This proves M* <= M. It does not prove minimality.
+
+## 2. Lower-bound target
+
+To prove that M labels are necessary, it is enough to refute every partition into at most M-1 feasible blocks. A convenient exhaustive proof object is a decision tree over partial label assignments.
+
+Let k=M-1. The root has the empty assignment. At an internal node, choose one not-yet-assigned history h, and create exactly k children, one for each label 0,...,k-1, assigning h that label. The order of selected histories may be fixed globally (for example, the input order) or recorded in each node and checked for consistency.
+
+A node may be a terminal refutation leaf only if at least one label class in its partial assignment is already an infeasible history block. Feasibility is hereditary, so no extension of that partial assignment can become a feasible k-label partition.
+
+Every non-leaf node must branch over every label. A verifier rejects a missing, duplicated, or out-of-range branch. A branch is not allowed to terminate merely because a search limit was reached.
+
+## 3. Portable block-infeasibility witness
+
+For a leaf's selected monochromatic block B, the certificate includes a rejection record for every possible retained set G satisfying
+- mandatory futures are a subset of G; and
+- G is a subset of the common admissible futures of B.
+
+The verifier independently enumerates this finite family in a canonical order and requires exactly one record for each candidate G. Each record identifies at least one exact failed condition:
+- scope failure: a named h in B with d_H(A(h),G) > kappa; or
+- response failure: a named e in G and pair h,h' in B with absolute response difference > tau.
+
+A candidate G that is not a subset of the block's common admissible set is not in the enumerated family; mandatory inclusion is enforced when constructing the family. The mandatory set is assumed nonempty and admitted by every singleton history, as required by the input model. The verifier should still reject malformed inputs explicitly.
+
+The verifier checks every inequality exactly. It also checks that no candidate retained set is omitted or duplicated. Thus each leaf proves that its block is infeasible, without trusting the solver's hyperedge extraction or its retained-set search.
+
+## 4. Soundness and completeness
+
+Soundness. Every leaf contains a monochromatic block B and a complete rejection record for every permitted G, so B is infeasible. Since feasibility is hereditary, every full assignment extending that leaf is invalid. Internal nodes enumerate all k labels for the selected history. By induction from leaves to root, every k-label assignment is refuted. Therefore no safe partition into at most k blocks exists, and M* >= k+1=M.
+
+Together with the upper-bound witness, this proves M*=M.
+
+Completeness. If no feasible partition into k labels exists, a finite exhaustive assignment tree can be built by branching on each unassigned history. Every complete assignment has an infeasible monochromatic block; prune at the first partial node where such a block appears and attach its complete retained-set rejection table. The resulting finite tree satisfies the format. This establishes existence, not compactness: the certificate can be exponentially large.
+
+## 5. Verifier requirements
+
+A standalone verifier should:
+- parse only exact integers and rational strings; reject JSON floating-point numbers;
+- validate the supplied future metric and all response/admissibility tables;
+- derive the candidate retained-set family itself rather than trust a supplied list;
+- verify each block rejection table is complete and every named violation is strict and exact;
+- verify the decision tree covers every legal label choice exactly once;
+- reject malformed leaves, incomplete branches, duplicated history assignments, and resource-limit exhaustion;
+- return ABSTAIN on verifier resource exhaustion, never interpret it as a lower-bound proof.
+
+The verifier should not need to run the optimization solver or trust its internal caches.
+
+## 6. Cost and next implementation step
+
+The proof tree may be large. A practical generator can reuse the solver's exact search, but the emitted object must be checked by a separate small verifier. Later compression options include DAG sharing of identical residual states, canonical color symmetry breaking with a formally specified branch rule, or SAT/DRAT certificates for a graph/hypergraph encoding. Those are optimizations, not part of the initial trusted format.
+
+Recommended first implementation:
+1. add a deterministic JSON schema for upper witnesses, tree nodes, and leaf rejection tables;
+2. implement a verifier that derives every candidate G and checks the table;
+3. add a tiny three-history fixture with a complete one-label refutation;
+4. mutate the fixture by deleting a branch, deleting a retained-set rejection, or falsifying a strict inequality; each mutation must be rejected;
+5. only then add a certificate generator to the solver.
+
+Until this verifier exists and is independently replayed, the general finite solver's minimum-label claim remains supported by exact exhaustive search, not by a portable lower-bound certificate.
