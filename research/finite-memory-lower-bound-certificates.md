@@ -170,3 +170,8 @@ The verifier preserves compatibility with older fully labeled trees (the default
 Let S(d,j) denote a Stirling number of the second kind. At depth d, the unpruned symmetry-reduced tree has at most sum_{j=0}^{min(k,d)} S(d,j) nodes; the leaf count is sum_{j=1}^{min(k,n)} S(n,j). The old fully labeled tree has k^d nodes at depth d. These are structural worst-case counts, not measured benchmark results. Early infeasible-block pruning can reduce either tree further.
 
 Regression coverage now asserts the restricted-growth metadata, forced first label, and rejection of an extra unused root label. Latest code head after this change is  f5d54678a615f0bf2a7b0351f55a0c6c7ef4de2f; the tests and verifier changes are not yet covered by a returned CI run. The finite optimality claim remains exactly the same; only the completeness proof tree representation is smaller.
+
+
+### CI checkpoint for aggregate budget, malformed inputs, and symmetry reduction
+
+Workflow run 53266544049 is executing the PR merge head that includes code head f5d54678a615f0bf2a7b0351f55a0c6c7ef4de2f. The Python job completed successfully with **64 tests passed**; this includes the aggregate candidate-budget test, three malformed-identifier tests, and the restricted-growth tree tests. Event-derivative and regime-event certification jobs also passed. Krawczyk certification remains in progress, so the workflow is not yet all-green.
