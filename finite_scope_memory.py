@@ -302,17 +302,24 @@ class Solver:
             certificate = self.certificates[frozenset(histories)]
             if certificate is None:
                 raise AssertionError("colouring contains an infeasible block")
+            retained = frozenset(certificate.retained_futures)
             blocks.append({
                 "label": label,
                 "histories": list(certificate.histories),
                 "retained_futures": list(certificate.retained_futures),
-                "scope_loss": qstr(certificate.scope_loss),
+                "excluded_futures_by_history": {
+                    history: sorted(self.problem.admissible[history] - retained)
+                    for history in certificate.histories
+                },
+                "scope_loss_hausdorff": qstr(certificate.scope_loss),
                 "response_width": qstr(certificate.response_width),
             })
 
         return {
             "status": "CERTIFIED",
             "domain": "declared finite history/future universe only",
+            "scope_loss_metric": "Hausdorff distance in the supplied future metric",
+            "excluded_future_semantics": "excluded futures are outside the retained certificate; no substitution or answer guarantee is implied",
             "minimum_labels": minimum_labels,
             "fixed_length_bits": (minimum_labels - 1).bit_length(),
             "labeling": {
