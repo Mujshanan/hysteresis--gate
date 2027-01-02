@@ -392,18 +392,59 @@ class Solver:
 
         return [colors[history] for history in histories] if visit(0) else None
 
+    def single_future_greedy_solution(self) -> tuple[list[int], list[tuple[str, ...]]]:
+        """Exact interval-partition solution for a fixed one-future mandatory core."""
+        if not self.fixed_mandatory_core_mode or len(self.problem.mandatory) != 1:
+            raise AssertionError("single-future greedy mode requires a fixed singleton mandatory core")
+        future = next(iter(self.problem.mandatory))
+        ordered = sorted(
+            self.problem.histories,
+            key=lambda h: (self.problem.responses[h][future], h),
+        )
+        labels_by_history: dict[str, int] = {}
+        groups: list[list[str]] = []
+        cursor = 0
+        while cursor < len(ordered):
+            start_value = self.problem.responses[ordered[cursor]][future]
+            upper = start_value + self.problem.tau
+            group: list[str] = []
+            while cursor < len(ordered) and self.problem.responses[ordered[cursor]][future] <= upper:
+                history = ordered[cursor]
+                group.append(history)
+                labels_by_history[history] = len(groups)
+                cursor += 1
+            groups.append(group)
+        labeling = [labels_by_history[h] for h in self.problem.histories]
+
+        # For one retained future, every minimal forbidden block is a pair.
+        values = {h: self.problem.responses[h][future] for h in self.problem.histories}
+        forbidden = []
+        for i, h1 in enumerate(self.problem.histories):
+            for h2 in self.problem.histories[i + 1:]:
+                if abs(values[h1] - values[h2]) > self.problem.tau:
+                    forbidden.append(tuple(sorted((h1, h2))))
+        return labeling, sorted(forbidden)
+
     def solve(self) -> dict[str, Any]:
-        self.enumerate_blocks()
-        forbidden = self.minimal_forbidden_hyperedges()
-        labeling: list[int] | None = None
-        minimum_labels = 0
-        for color_limit in range(1, len(self.problem.histories) + 1):
-            labeling = self.color(color_limit, forbidden)
-            if labeling is not None:
-                minimum_labels = color_limit
-                break
-        if labeling is None:
-            raise InputError("no feasible partition; check mandatory-future assumptions")
+        self.precompute_retained_graphs()
+        single_future_greedy_mode = (
+            self.fixed_mandatory_core_mode and len(self.problem.mandatory) == 1
+        )
+        if single_future_greedy_mode:
+            labeling, forbidden = self.single_future_greedy_solution()
+            minimum_labels = max(labeling, default=0) + 1
+        else:
+            self.enumerate_blocks()
+            forbidden = self.minimal_forbidden_hyperedges()
+            labeling: list[int] | None = None
+            minimum_labels = 0
+            for color_limit in range(1, len(self.problem.histories) + 1):
+                labeling = self.color(color_limit, forbidden)
+                if labeling is not None:
+                    minimum_labels = color_limit
+                    break
+            if labeling is None:
+                raise InputError("no feasible partition; check mandatory-future assumptions")
 
         blocks_by_label: dict[int, list[str]] = {}
         for history, label in zip(self.problem.histories, labeling):
@@ -438,6 +479,7 @@ class Solver:
             "minimal_forbidden_hyperedges": [list(edge) for edge in forbidden],
             "exact_search": {
                 "fixed_mandatory_core_mode": self.fixed_mandatory_core_mode,
+                "single_future_greedy_mode": single_future_greedy_mode,
                 "mandatory_core_scope_upper": qstr(self.mandatory_core_scope_upper),
                 "retained_candidates_tested": self.retained_tests,
                 "compatibility_checks": self.compatibility_checks,
