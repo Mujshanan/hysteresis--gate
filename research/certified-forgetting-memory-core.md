@@ -515,3 +515,27 @@ b\le\left\lceil\log_2\sum_r N_r\right\rceil.
 \]
 
 The quantizer is not continuous; the underlying summary \(K\) remains continuous. This theorem bridges continuous summary dimension to finite bit storage without contradicting the connected-domain obstruction. Infinite admissibility signatures or unresolved threshold cells require additional structure or narrowing.
+
+
+## 29. Packing lower bound and covering upper bound for finite bits
+
+Define \(P_\tau(\mathcal H,d)\) as the maximum cardinality of a set of histories pairwise separated by extended future distance strictly greater than \(\tau\). Any finite-label safe summary must assign distinct labels to every member of such a set, so
+
+\[
+M^*(\tau)\ge P_\tau(\mathcal H,d),
+\qquad
+b^*(\tau)\ge\lceil\log_2P_\tau(\mathcal H,d)\rceil.
+\]
+
+Under the continuous-summary quantization assumptions, if \(\tau>\tau_0\), \(L>0\), and there are finitely many admissibility strata, then
+
+\[
+P_\tau(\mathcal H,d)
+\le M^*(\tau)
+\le
+\sum_r N\!\left(K(\mathcal H_r),\frac{\tau-\tau_0}{2L}\right),
+\]
+
+where \(N(X,\epsilon)\) is the covering number by radius-\(\epsilon\) balls. The upper bound is for the specified summary \(K\); the packing lower bound applies to every finite-label summary.
+
+For finite archives, pairwise packing may be weaker than exact hypergraph colouring because higher-order infeasible blocks need not contain an infeasible pair. Packing is a broad lower bound; the finite hypergraph is the exact finite label characterization.
