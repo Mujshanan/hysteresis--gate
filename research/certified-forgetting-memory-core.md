@@ -539,3 +539,23 @@ P_\tau(\mathcal H,d)
 where \(N(X,\epsilon)\) is the covering number by radius-\(\epsilon\) balls. The upper bound is for the specified summary \(K\); the packing lower bound applies to every finite-label summary.
 
 For finite archives, pairwise packing may be weaker than exact hypergraph colouring because higher-order infeasible blocks need not contain an infeasible pair. Packing is a broad lower bound; the finite hypergraph is the exact finite label characterization.
+
+
+## 30. Packing–covering bracket for finite-bit memory
+
+With finitely many admissibility strata \(\mathcal H_r\), each equipped with its finite future-response metric, let \(P_r(\tau)\) be the maximum size of a pairwise \(>\tau\)-separated set and \(N_r(\epsilon)\) the radius-\(\epsilon\) covering number. Then the minimum full-domain safe label count obeys
+
+\[
+\sum_r P_r(\tau)\le M^*(\tau)\le\sum_r N_r(\tau/2).
+\]
+
+The lower bound uses one distinct label per separated history and per admissibility stratum. The upper bound uses a radius-\(\tau/2\) cover in each stratum and a deterministic assignment to covering balls.
+
+If each stratum is Ahlfors/metric-regular of dimension \(d_r\), with packing and covering numbers comparable to \(\epsilon^{-d_r}\), then for finitely many strata
+
+\[
+\log_2 M^*(\tau)=d_{\max}\log_2(1/\tau)+O(1),
+\quad d_{\max}=\max_r d_r.
+\]
+
+This gives a finite-bit entropy law. It does not identify primitive-profile entropy with future-response cache entropy unless the two metrics are proved equivalent or comparable on the declared domain.
