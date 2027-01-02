@@ -100,6 +100,42 @@ class FiniteScopeMemoryTests(unittest.TestCase):
         with self.assertRaises(WorkLimitExceeded):
             Solver(Problem(triple_payload()), Limits(coloring_nodes=1)).solve()
 
+    def test_compatibility_precompute_limit_abstains(self):
+        with self.assertRaises(WorkLimitExceeded):
+            Solver(Problem(triple_payload()), Limits(compatibility_checks=1)).solve()
+
+    def test_precomputed_graphs_match_direct_retained_set_enumeration(self):
+        from itertools import combinations
+
+        problem = Problem(triple_payload())
+        solver = Solver(problem)
+        solver.precompute_retained_graphs()
+        histories = problem.histories
+        for size in range(1, len(histories) + 1):
+            for block in combinations(histories, size):
+                common = set(problem.futures)
+                for history in block:
+                    common.intersection_update(problem.admissible[history])
+                expected = None
+                if problem.mandatory <= common:
+                    optional = sorted(common - problem.mandatory)
+                    for retained_size in range(len(optional), -1, -1):
+                        for extra in combinations(optional, retained_size):
+                            retained = frozenset((*problem.mandatory, *extra))
+                            scope = max(problem.scope_loss(h, retained) for h in block)
+                            width = problem.response_width(block, retained)
+                            if scope <= problem.kappa and width <= problem.tau:
+                                expected = (retained, scope, width)
+                                break
+                        if expected is not None:
+                            break
+                actual = solver.block_certificate(block)
+                self.assertEqual(actual is None, expected is None)
+                if expected is not None:
+                    self.assertEqual(frozenset(actual.retained_futures), expected[0])
+                    self.assertEqual(actual.scope_loss, expected[1])
+                    self.assertEqual(actual.response_width, expected[2])
+
     def test_exact_rational_strings_accepted(self):
         payload = {
             "history_ids": ["h1", "h2"],
