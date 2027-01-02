@@ -78,3 +78,9 @@ Recommended first implementation:
 5. only then add a certificate generator to the solver.
 
 Until this verifier exists and is independently replayed, the general finite solver's minimum-label claim remains supported by exact exhaustive search, not by a portable lower-bound certificate.
+
+## 7. Boundary case M = 1
+
+The decision-tree construction assumes k=M-1 is positive. Handle M=1 separately: because the declared history universe is nonempty, every partition requires at least one nonempty block, so M* >= 1 without a refutation tree. The upper-bound witness with one feasible block then proves M*=1. A verifier must reject M=0 and must not attempt to construct a zero-branch tree.
+
+For M >= 2, k >= 1 and the full k-way branching construction above applies.
