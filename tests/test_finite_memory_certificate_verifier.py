@@ -116,7 +116,7 @@ class FiniteMemoryCertificateVerifierTests(unittest.TestCase):
                     "children": {
                         "0": {
                             "type": "branch", "history": "h3",
-                            "children": {"0": leaf("h2", "h3"), "1": leaf("h1", "h3)},
+                            "children": {"0": leaf("h2", "h3"), "1": leaf("h1", "h3")},
                         },
                         "1": leaf("h1", "h2"),
                     },
