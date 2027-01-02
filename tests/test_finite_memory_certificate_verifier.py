@@ -69,6 +69,20 @@ class FiniteMemoryCertificateVerifierTests(unittest.TestCase):
         with self.assertRaises(WorkLimitExceeded):
             verify(self.payload, max_nodes=1)
 
+    def test_work_limits_reject_bool_and_float_values(self):
+        for kwargs in (
+            {"max_candidates": True},
+            {"max_nodes": 1.5},
+            {"max_total_candidates": False},
+        ):
+            with self.subTest(kwargs=kwargs):
+                with self.assertRaises(InvalidCertificate):
+                    verify(self.payload, **kwargs)
+
+    def test_valid_leaf_returns_verified_candidate_count(self):
+        result = verify(self.payload)
+        self.assertGreater(result["refutation_candidate_records"], 0)
+
     def test_float_rejected(self):
         bad = copy.deepcopy(self.payload)
         bad["problem"]["tau"] = 0.0
