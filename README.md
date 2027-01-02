@@ -13,6 +13,7 @@ Fail-closed gating over history-dependent plasticity.
 - [Primitive-metric cluster encoding audit](research/primitive-cluster-encoding-audit-2026-12-27.md)
 - [Primitive-metric blind spot under a common future branch](research/primitive-metric-common-branch-counterexample-2026-12-27.md)
 
-## Python reference implementation
+## Python reference implementations
 
 - [Exact-rational finite redistribution gate](finite_redistribution_gate.py)
+- [Exact finite scope-memory hypergraph checker](finite_scope_memory.py) — sample: [three-history hyperedge](examples/three_history_hyperedge.json)
