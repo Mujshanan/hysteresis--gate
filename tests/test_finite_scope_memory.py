@@ -48,6 +48,53 @@ class FiniteScopeMemoryTests(unittest.TestCase):
         self.assertEqual(result["minimum_labels"], 1)
         self.assertEqual(result["fixed_length_bits"], 0)
 
+    def test_fixed_mandatory_core_fast_path_matches_direct_enumeration(self):
+        from itertools import combinations
+
+        problem = Problem(triple_payload(kappa="2"))
+        solver = Solver(problem)
+        solver.precompute_retained_graphs()
+        self.assertTrue(solver.fixed_mandatory_core_mode)
+        self.assertEqual(len(solver.retained_compatibilities), 1)
+        histories = problem.histories
+        for size in range(1, len(histories) + 1):
+            for block in combinations(histories, size):
+                common = set(problem.futures)
+                for history in block:
+                    common.intersection_update(problem.admissible[history])
+                expected = None
+                if problem.mandatory <= common:
+                    optional = sorted(common - problem.mandatory)
+                    for retained_size in range(len(optional), -1, -1):
+                        for extra in combinations(optional, retained_size):
+                            retained = frozenset((*problem.mandatory, *extra))
+                            scope = max(problem.scope_loss(h, retained) for h in block)
+                            width = problem.response_width(block, retained)
+                            if scope <= problem.kappa and width <= problem.tau:
+                                expected = (scope, width)
+                                break
+                        if expected is not None:
+                            break
+                actual = solver.block_certificate(block)
+                self.assertEqual(actual is None, expected is None)
+
+    def test_fixed_core_fast_path_restores_largest_retained_set(self):
+        payload = {
+            "history_ids": ["h1", "h2"],
+            "future_ids": ["m", "a"],
+            "mandatory_futures": ["m"],
+            "admissible": {"h1": ["m", "a"], "h2": ["m", "a"]},
+            "responses": {"h1": {"m": "0", "a": "0"}, "h2": {"m": "0", "a": "0"}},
+            "future_distance": [["0", "1"], ["1", "0"]],
+            "tau": "0",
+            "kappa": "1",
+        }
+        result = Solver(Problem(payload)).solve()
+        self.assertEqual(result["minimum_labels"], 1)
+        self.assertTrue(result["exact_search"]["fixed_mandatory_core_mode"])
+        self.assertEqual(result["exact_search"]["retained_graphs_precomputed"], 1)
+        self.assertEqual(result["blocks"][0]["retained_futures"], ["a", "m"])
+
     def test_zero_scope_forces_distinct_admissibility_groups(self):
         result = Solver(Problem(triple_payload(kappa="0"))).solve()
         self.assertEqual(result["minimum_labels"], 3)
