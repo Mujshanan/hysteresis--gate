@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+    branches: [main, research/certified-forgetting-memory-core-2027-01-02]
 
 jobs:
   python-tests:
