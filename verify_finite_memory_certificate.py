@@ -24,6 +24,10 @@ class WorkLimitExceeded(RuntimeError):
     pass
 
 
+def require_positive_int(value: object, where: str) -> None:
+    require(type(value) is int and value > 0, f"{where} must be a positive integer")
+
+
 def q(value: object, where: str) -> Fraction:
     if isinstance(value, bool) or isinstance(value, float):
         raise InvalidCertificate(f"{where}: floats are forbidden; use integers or rational strings")
@@ -42,6 +46,7 @@ def require(condition: bool, message: str) -> None:
 
 class Instance:
     def __init__(self, raw: dict[str, Any], max_candidates: int = 1_000_000):
+        require_positive_int(max_candidates, "max_candidates")
         self.max_candidates = max_candidates
         require(isinstance(raw, dict), "problem must be an object")
         try:
@@ -122,21 +127,60 @@ class Instance:
             for e in retained
         )
 
-    def candidates(self, block: tuple[str, ...]) -> list[frozenset[str]]:
+    def maximal_retained(self, block: tuple[str, ...]) -> frozenset[str]:
+        """Return every common-admissible future whose block response width is <= tau."""
+        require(bool(block), "empty history block")
+        require(all(h in self.admissible for h in block), "block contains unknown history")
+        common = set(self.futures)
+        for h in block:
+            common.intersection_update(self.admissible[h])
+        result = set()
+        for e in common:
+            width = max(self.responses[h][e] for h in block) - min(
+                self.responses[h][e] for h in block
+            )
+            if width <= self.tau:
+                result.add(e)
+        return frozenset(result)
+
+    def maximal_scope(self, history: str, retained: frozenset[str]) -> tuple[Fraction, str | None]:
+        """Return maximal-set scope loss and one exact farthest witness future."""
+        require(bool(retained) and retained <= self.admissible[history],
+                "maximal scope evaluated on empty or inadmissible retained set")
+        worst = Fraction(-1)
+        witness = None
+        for e in self.admissible[history]:
+            distance = min(self.metric[self.fi[e]][self.fi[g]] for g in retained)
+            if distance > worst:
+                worst, witness = distance, e
+        return worst, witness
+
+    def candidate_count(self, block: tuple[str, ...]) -> int:
+        common = set(self.futures)
+        for h in block:
+            common.intersection_update(self.admissible[h])
+        require(set(self.mandatory) <= common, "block has no common mandatory future")
+        optional_count = len(common - set(self.mandatory))
+        count = 1 << optional_count
+        if count > self.max_candidates:
+            raise WorkLimitExceeded("retained-set verification exceeds candidate limit")
+        return count
+
+    def iter_candidates(self, block: tuple[str, ...]):
+        """Yield every retained set without materializing the 2^r candidate family."""
         common = set(self.futures)
         for h in block:
             common.intersection_update(self.admissible[h])
         require(set(self.mandatory) <= common, "block has no common mandatory future")
         optional = sorted(common - set(self.mandatory))
-        if len(optional) >= self.max_candidates.bit_length() or (1 << len(optional)) > self.max_candidates:
+        count = 1 << len(optional)
+        if count > self.max_candidates:
             raise WorkLimitExceeded("retained-set verification exceeds candidate limit")
-        out = []
-        for mask in range(1 << len(optional)):
-            retained = frozenset(self.mandatory) | frozenset(
+        mandatory = frozenset(self.mandatory)
+        for mask in range(count):
+            yield mandatory | frozenset(
                 optional[i] for i in range(len(optional)) if (mask >> i) & 1
             )
-            out.append(retained)
-        return out
 
 
 def verify_block(instance: Instance, block: tuple[str, ...], retained: frozenset[str]) -> None:
@@ -172,17 +216,63 @@ def verify_upper(instance: Instance, upper: dict[str, Any]) -> int:
     return len(blocks)
 
 
-def verify_leaf(instance: Instance, assigned: dict[str, int], leaf: dict[str, Any]) -> int:
+def verify_leaf(
+    instance: Instance,
+    assigned: dict[str, int],
+    leaf: dict[str, Any],
+    *,
+    remaining_total_candidates: int,
+) -> int:
     block = leaf.get("block")
-    rows = leaf.get("rejections")
     require(isinstance(block, list) and block, "refutation leaf needs a nonempty block")
     require(all(isinstance(h, str) and h for h in block), "refutation leaf history IDs must be nonempty strings")
     require(len(block) == len(set(block)), "refutation leaf repeats a history")
     require(set(block) <= set(assigned), "leaf block contains an unassigned history")
     labels = {assigned[h] for h in block}
     require(len(labels) == 1, "leaf block is not monochromatic")
-    candidates = instance.candidates(tuple(block))
-    require(isinstance(rows, list), "leaf rejections must be a list")
+    block_tuple = tuple(block)
+
+    # Compact v2 leaves carry one independently checkable obstruction instead
+    # of a rejection record for every retained subset.
+    if "obstruction" in leaf:
+        require("rejections" not in leaf, "compact obstruction leaf must not also contain legacy rejections")
+        obstruction = leaf["obstruction"]
+        require(isinstance(obstruction, dict), "leaf obstruction must be an object")
+        kind = obstruction.get("kind")
+        if kind == "mandatory_response":
+            require(set(obstruction) == {"kind", "future", "history_1", "history_2"},
+                    "mandatory_response obstruction has unexpected or missing fields")
+            e, h1, h2 = obstruction["future"], obstruction["history_1"], obstruction["history_2"]
+            require(e in instance.mandatory, "mandatory_response obstruction must name a mandatory future")
+            require(h1 in block and h2 in block and h1 != h2,
+                    "mandatory_response obstruction histories must be distinct members of the block")
+            actual = abs(instance.responses[h1][e] - instance.responses[h2][e])
+            require(actual > instance.tau, "claimed mandatory response obstruction is false")
+            return 0
+        if kind == "maximal_scope":
+            require(set(obstruction) == {"kind", "history", "future"},
+                    "maximal_scope obstruction has unexpected or missing fields")
+            h, e = obstruction["history"], obstruction["future"]
+            require(h in block, "maximal_scope obstruction history is outside the block")
+            maximal = instance.maximal_retained(block_tuple)
+            require(set(instance.mandatory) <= maximal,
+                    "maximal_scope obstruction invalid: a mandatory response obstruction exists")
+            require(e in instance.admissible[h], "maximal_scope witness future is not admissible for its history")
+            distance = min(
+                instance.metric[instance.fi[e]][instance.fi[g]] for g in maximal
+            )
+            require(distance > instance.kappa, "claimed maximal-scope obstruction is false")
+            return 0
+        raise InvalidCertificate("obstruction kind must be 'mandatory_response' or 'maximal_scope'")
+
+    # Legacy certificate path remains supported for reproducibility. New
+    # generators should emit compact obstruction leaves.
+    rows = leaf.get("rejections")
+    require(isinstance(rows, list), "refutation leaf needs rejections or a compact obstruction")
+    candidate_count = instance.candidate_count(block_tuple)
+    if candidate_count > remaining_total_candidates:
+        raise WorkLimitExceeded("total retained-set verification records exceed candidate limit")
+
     indexed: dict[tuple[str, ...], dict[str, Any]] = {}
     for row in rows:
         require(isinstance(row, dict), "rejection row must be an object")
@@ -193,11 +283,13 @@ def verify_leaf(instance: Instance, assigned: dict[str, int], leaf: dict[str, An
         key = tuple(sorted(gs))
         require(key not in indexed, "duplicate retained-set rejection")
         indexed[key] = row
-    expected = {tuple(sorted(g)) for g in candidates}
-    require(set(indexed) == expected, "leaf rejection table omits or adds a candidate retained set")
 
-    for retained in candidates:
-        row = indexed[tuple(sorted(retained))]
+    require(len(indexed) == candidate_count,
+            "leaf rejection table has the wrong number of candidate retained sets")
+
+    for retained in instance.iter_candidates(block_tuple):
+        row = indexed.get(tuple(sorted(retained)))
+        require(row is not None, "leaf rejection table omits a candidate retained set")
         kind = row.get("kind")
         if kind == "scope":
             h = row.get("history")
@@ -212,7 +304,7 @@ def verify_leaf(instance: Instance, assigned: dict[str, int], leaf: dict[str, An
             require(actual > instance.tau, "claimed response rejection is false")
         else:
             raise InvalidCertificate("rejection kind must be 'scope' or 'response'")
-    return len(candidates)
+    return candidate_count
 
 
 def verify_tree(
@@ -222,6 +314,8 @@ def verify_tree(
     max_nodes: int = 2_000_000,
     max_total_candidates: int = 2_000_000,
 ) -> tuple[int, int]:
+    require_positive_int(max_nodes, "max_nodes")
+    require_positive_int(max_total_candidates, "max_total_candidates")
     require(labels >= 1, "refutation tree requires at least one label")
     require(isinstance(tree, dict), "refutation_tree must be an object")
     nodes = 0
@@ -239,9 +333,12 @@ def verify_tree(
         require(isinstance(node, dict), "tree node must be an object")
         kind = node.get("type")
         if kind == "infeasible":
-            total_candidates += verify_leaf(instance, assigned, node)
-            if total_candidates > max_total_candidates:
-                raise WorkLimitExceeded("total retained-set verification records exceed candidate limit")
+            remaining_budget = max_total_candidates - total_candidates
+            verified_here = verify_leaf(
+                instance, assigned, node,
+                remaining_total_candidates=remaining_budget,
+            )
+            total_candidates += verified_here
             return
         require(kind == "branch", "tree node type must be branch or infeasible")
         remaining = [h for h in expected_order if h not in assigned]
@@ -274,8 +371,9 @@ def verify(
     max_total_candidates: int = 2_000_000,
 ) -> dict[str, Any]:
     require(isinstance(payload, dict), "certificate must be an object")
-    require(max_candidates > 0 and max_nodes > 0 and max_total_candidates > 0,
-            "verification limits must be positive integers")
+    require_positive_int(max_candidates, "max_candidates")
+    require_positive_int(max_nodes, "max_nodes")
+    require_positive_int(max_total_candidates, "max_total_candidates")
     instance = Instance(payload["problem"], max_candidates=max_candidates)
     upper_labels = verify_upper(instance, payload["upper_bound"])
     require(upper_labels >= 1, "M=0 is invalid")
