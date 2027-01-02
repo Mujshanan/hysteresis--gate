@@ -485,3 +485,10 @@ The current reference implementation exhaustively searches the smaller label cou
 - proof/search limit exhaustion must return ABSTAIN, not a minimum claim.
 
 This is a finite-algorithm trust boundary, not a continuous-mechanics theorem.
+
+
+## 27. Continuous summaries versus finite labels
+
+If \(\mathcal H\) is connected and the finite label set \(\{1,\ldots,M\}\) has the discrete topology, every continuous map \(K:\mathcal H\to\{1,\ldots,M\}\) is constant: the continuous image of a connected space is connected, while a finite discrete space has only singleton connected subsets.
+
+Therefore the finite hypergraph checker solves the exact label problem on the declared finite/discrete history universe only. It does not establish bit complexity for a connected continuous mechanics domain. Nontrivial finite coding of such a domain requires a quantization/piecewise representation with explicit cell coverage, boundary treatment and quantization-error bounds, or a continuous real-valued summary followed by a separately analyzed encoder.
