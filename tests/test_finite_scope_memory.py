@@ -95,6 +95,52 @@ class FiniteScopeMemoryTests(unittest.TestCase):
         self.assertEqual(result["exact_search"]["retained_graphs_precomputed"], 1)
         self.assertEqual(result["blocks"][0]["retained_futures"], ["a", "m"])
 
+    def test_single_future_greedy_matches_exact_coloring_on_seeded_cases(self):
+        import random
+
+        rng = random.Random(20270102)
+        for case in range(12):
+            n = 4 + (case % 3)
+            histories = [f"h{i}" for i in range(n)]
+            values = {h: str(rng.randint(-4, 5)) for h in histories}
+            tau = str(rng.randint(0, 3))
+            payload = {
+                "history_ids": histories,
+                "future_ids": ["q"],
+                "mandatory_futures": ["q"],
+                "admissible": {h: ["q"] for h in histories},
+                "responses": {h: {"q": values[h]} for h in histories},
+                "future_distance": [["0"]],
+                "tau": tau,
+                "kappa": "0",
+            }
+            fast = Solver(Problem(payload)).solve()
+            reference = Solver(Problem(payload))
+            reference.enumerate_blocks()
+            forbidden = reference.minimal_forbidden_hyperedges()
+            exact_minimum = None
+            for color_limit in range(1, n + 1):
+                if reference.color(color_limit, forbidden) is not None:
+                    exact_minimum = color_limit
+                    break
+            self.assertEqual(fast["minimum_labels"], exact_minimum)
+            self.assertTrue(fast["exact_search"]["single_future_greedy_mode"])
+
+    def test_single_future_greedy_restores_optional_future_when_safe(self):
+        payload = {
+            "history_ids": ["h1", "h2"],
+            "future_ids": ["m", "a"],
+            "mandatory_futures": ["m"],
+            "admissible": {"h1": ["m", "a"], "h2": ["m", "a"]},
+            "responses": {"h1": {"m": "0", "a": "0"}, "h2": {"m": "0", "a": "0"}},
+            "future_distance": [["0", "1"], ["1", "0"]],
+            "tau": "0",
+            "kappa": "1",
+        }
+        result = Solver(Problem(payload)).solve()
+        self.assertTrue(result["exact_search"]["single_future_greedy_mode"])
+        self.assertEqual(result["blocks"][0]["retained_futures"], ["a", "m"])
+
     def test_zero_scope_forces_distinct_admissibility_groups(self):
         result = Solver(Problem(triple_payload(kappa="0"))).solve()
         self.assertEqual(result["minimum_labels"], 3)
