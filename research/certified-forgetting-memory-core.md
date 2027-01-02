@@ -591,3 +591,18 @@ d_H(A_1,A_2)\le s_{\cap}(A_1,A_2)\le\kappa.
 \]
 
 The earlier \(2\kappa\) statement remains a valid but weaker consequence and is superseded as the sharp pairwise bound. The common-core Borsuk–Ulam obstruction already used \(s_{\cap}\le\kappa\), so its threshold and the exact disk benchmark are unchanged.
+
+
+## 34. Fixed mandatory-core graph fast path
+
+If the mandatory future set \(M=\mathcal F_{\mathrm{must}}\) itself has scope loss at most \(\kappa\) for every singleton history,
+
+\[
+\max_{h\in\mathcal H}d_H(\mathcal A(h),M)\le\kappa,
+\]
+
+then it is a universal feasible retained core. Every other permitted retained set \(G\) contains \(M\), so response width over \(M\) is no greater than response width over \(G\). Thus a block is feasible for some retained set if and only if it is response-feasible over the fixed mandatory core. The entire label problem reduces exactly to one incompatibility graph on \(\mathcal H\).
+
+The implementation now detects this condition and precomputes only the mandatory-core graph for minimum-label search. For each final label block, it separately searches for the largest feasible retained set so the output preserves optional futures when possible. A compatibility-check limit and final retained-set limit still return ABSTAIN.
+
+Local replay: 15/15 tests pass. Regression covers equivalence with direct retained-set enumeration in mandatory-core mode and verifies that the final per-block output restores a larger optional retained set when available. This is an exact fast path, not a worst-case complexity improvement for instances where the mandatory core fails the scope bound.
