@@ -284,3 +284,16 @@ Upper summaries are \((x,y)\), \(y\), \(x\), and the constant map. The first-reg
 For finite futures with a discrete metric, Hausdorff scope loss is binary; weighted exclusion is a separate metric. An injective \(L\)-Lipschitz future correspondence with exact admissibility transfer commutes with common-core intersections and yields \(\kappa_{t+1}\le L\kappa_t\). Approximate admissibility correspondence alone requires a separately certified common target inner set.
 
 **Status:** paper-level derivation only; no Lean proof or model-specific computation.
+
+## 11. Sharper common-core lower bound
+
+For two admissibility sets \(A_1,A_2\) with nonempty intersection, define
+
+\[
+s_{\cap}(A_1,A_2)=
+\max\{d_H(A_1,A_1\cap A_2),d_H(A_2,A_1\cap A_2)\}.
+\]
+
+If two histories share a summary value, their fibre's common core \(C\) lies inside \(A_1\cap A_2\). Thus \(s_{\cap}(A_1,A_2)\le\kappa(K)\). This is sharper than the general pairwise bound \(d_H(A_1,A_2)\le2\kappa(K)\), and equals the Hausdorff difference for nested admissibility sets.
+
+If every antipodal pair on an embedded \(S^q\) either has \(s_{\cap}>\kappa\) or mandatory-future response difference \(>\tau\), Borsuk–Ulam rules out every continuous \(q\)-coordinate narrowed summary. For weighted finite futures, replace \(s_{\cap}\) by the maximum weight of each side's set difference from the pairwise intersection.
