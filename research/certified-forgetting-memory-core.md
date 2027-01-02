@@ -408,3 +408,12 @@ For a finite discrete history set, continuous Euclidean dimension is not meaning
 For each nonempty history subset \(S\), enumerate retained future masks \(G\) with \(\mathcal F_{\mathrm{must}}\subseteq G\subseteq\cap_{h\in S}\mathcal A(h)\). Mark \(S\) feasible if some \(G\) satisfies scope and response bounds. Feasibility is hereditary. The inclusion-minimal infeasible subsets form a forbidden hypergraph, and the minimum number of summary labels equals its chromatic number; fixed-length bits are \(\lceil\log_2 M^*\rceil\).
 
 Pairwise checks are not complete: with mandatory \(m\), admissibility sets \(\{m,a,b\},\{m,a,c\},\{m,b,c\}\), distances \(d(m,a)=d(m,b)=d(m,c)=2\), and pairwise optional distances 1, every pair is feasible at scope 1 but the triple is infeasible. Exact enumeration is valid only for the declared finite state/future universe; continuous-domain claims need a separate coverage proof.
+
+
+## 22. Scope metric is not intervention substitution
+
+The finite checker reports a Hausdorff scope value and exact excluded-future identifiers separately. The Hausdorff value measures geometric coverage in the supplied future metric. It does **not** imply that an excluded experiment can be replaced by a nearby retained experiment, nor that the system may answer an excluded query. Such a query remains outside the retained certificate and must trigger NARROW/ABSTAIN unless a separate response-transfer theorem covers it.
+
+If futures are categorical or non-substitutable, use a discrete metric or a separate weighted exclusion/capability-loss ledger. Mandatory futures remain hard inclusion constraints. The checker output lists the exact excluded futures per history so a small geometric scope score cannot hide operational capability loss.
+
+The checker remains exact only for the declared finite future/history universe. Its metric is validated as a genuine finite metric; it does not infer the semantic suitability of that metric.
