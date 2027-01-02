@@ -227,6 +227,9 @@ def verify_tree(
     nodes = 0
     total_candidates = 0
     expected_order = list(instance.histories)
+    label_symmetry = tree.get("label_symmetry", "fully-labeled")
+    require(label_symmetry in {"fully-labeled", "restricted-growth"},
+            "label_symmetry must be fully-labeled or restricted-growth")
 
     def visit(node: dict[str, Any], assigned: dict[str, int]) -> None:
         nonlocal nodes, total_candidates
@@ -247,9 +250,15 @@ def verify_tree(
         require(history == remaining[0], "branch must assign the first unassigned history in canonical input order")
         children = node.get("children")
         require(isinstance(children, dict), "branch children must be an object")
-        expected_keys = {str(i) for i in range(labels)}
-        require(set(children) == expected_keys, "branch must contain every label exactly once")
-        for i in range(labels):
+        if label_symmetry == "restricted-growth":
+            next_label = max(assigned.values(), default=-1) + 1
+            child_count = min(labels - 1, next_label) + 1
+        else:
+            child_count = labels
+        expected_keys = {str(i) for i in range(child_count)}
+        require(set(children) == expected_keys,
+                "branch must contain exactly the permitted canonical label choices")
+        for i in range(child_count):
             child_assignment = dict(assigned)
             child_assignment[history] = i
             visit(children[str(i)], child_assignment)
