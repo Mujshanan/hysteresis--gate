@@ -192,56 +192,72 @@ class Solver:
         self.retained_compatibilities: list[RetainedCompatibility] = []
         self.history_index = {h: i for i, h in enumerate(self.problem.histories)}
         self.precomputed = False
+        self.fixed_mandatory_core_mode = False
+        self.mandatory_core_scope_upper: Q | None = None
 
     def precompute_retained_graphs(self) -> None:
-        """Precompute eligible histories and response-conflict graphs for each retained set."""
+        """Precompute eligible histories and response-conflict graphs per retained set."""
         if self.precomputed:
             return
         optional = sorted(set(self.problem.futures) - self.problem.mandatory)
         n = len(self.problem.histories)
-        for size in range(len(optional), -1, -1):
-            for extra in combinations(optional, size):
-                self.retained_tests += 1
-                if self.retained_tests > self.limits.retained_candidates:
-                    raise WorkLimitExceeded("retained-set precomputation exceeded exact-search limit")
-                retained = frozenset((*self.problem.mandatory, *extra))
-                eligible_mask = 0
-                scope_by_index: list[Q | None] = [None] * n
-                eligible_indices: list[int] = []
-                for i, history in enumerate(self.problem.histories):
-                    if not retained <= self.problem.admissible[history]:
-                        continue
-                    scope = self.problem.scope_loss(history, retained)
-                    if scope <= self.problem.kappa:
-                        eligible_mask |= 1 << i
-                        scope_by_index[i] = scope
-                        eligible_indices.append(i)
-                if not eligible_indices:
+        self.mandatory_core_scope_upper = max(
+            self.problem.scope_loss(h, self.problem.mandatory) for h in self.problem.histories
+        )
+        self.fixed_mandatory_core_mode = self.mandatory_core_scope_upper <= self.problem.kappa
+
+        # If the mandatory future set meets every singleton scope bound, it is a
+        # universal retained core. Every larger G contains it, so response width
+        # over the mandatory core is no greater than width over G. Thus all feasible
+        # blocks are exactly independent sets in one fixed compatibility graph.
+        candidate_subsets = [()] if self.fixed_mandatory_core_mode else [
+            extra
+            for size in range(len(optional), -1, -1)
+            for extra in combinations(optional, size)
+        ]
+
+        for extra in candidate_subsets:
+            self.retained_tests += 1
+            if self.retained_tests > self.limits.retained_candidates:
+                raise WorkLimitExceeded("retained-set precomputation exceeded exact-search limit")
+            retained = frozenset((*self.problem.mandatory, *extra))
+            eligible_mask = 0
+            scopes: list[Q | None] = [None] * n
+            eligible_indices: list[int] = []
+            for i, history in enumerate(self.problem.histories):
+                if not retained <= self.problem.admissible[history]:
                     continue
+                scope = self.problem.scope_loss(history, retained)
+                if scope <= self.problem.kappa:
+                    eligible_mask |= 1 << i
+                    scopes[i] = scope
+                    eligible_indices.append(i)
+            if not eligible_indices:
+                continue
 
-                conflicts = [0] * n
-                for pos, i in enumerate(eligible_indices):
-                    h1 = self.problem.histories[i]
-                    for j in eligible_indices[pos + 1:]:
-                        h2 = self.problem.histories[j]
-                        self.compatibility_checks += 1
-                        if self.compatibility_checks > self.limits.compatibility_checks:
-                            raise WorkLimitExceeded(
-                                "retained-set compatibility precomputation exceeded exact-search limit"
-                            )
-                        pair_width = max(
-                            abs(self.problem.responses[h1][e] - self.problem.responses[h2][e])
-                            for e in retained
+            conflicts = [0] * n
+            for pos, i in enumerate(eligible_indices):
+                h1 = self.problem.histories[i]
+                for j in eligible_indices[pos + 1:]:
+                    h2 = self.problem.histories[j]
+                    self.compatibility_checks += 1
+                    if self.compatibility_checks > self.limits.compatibility_checks:
+                        raise WorkLimitExceeded(
+                            "retained-set compatibility precomputation exceeded exact-search limit"
                         )
-                        if pair_width > self.problem.tau:
-                            conflicts[i] |= 1 << j
-                            conflicts[j] |= 1 << i
-
-                self.retained_compatibilities.append(
-                    RetainedCompatibility(
-                        tuple(sorted(retained)), eligible_mask, tuple(conflicts), tuple(scope_by_index)
+                    pair_width = max(
+                        abs(self.problem.responses[h1][e] - self.problem.responses[h2][e])
+                        for e in retained
                     )
+                    if pair_width > self.problem.tau:
+                        conflicts[i] |= 1 << j
+                        conflicts[j] |= 1 << i
+
+            self.retained_compatibilities.append(
+                RetainedCompatibility(
+                    tuple(sorted(retained)), eligible_mask, tuple(conflicts), tuple(scopes)
                 )
+            )
         self.precomputed = True
 
     def block_certificate(
@@ -273,6 +289,43 @@ class Solver:
 
         self.certificates[key] = None
         return None
+
+    def best_retained_certificate(
+        self, histories: tuple[str, ...]
+    ) -> BlockCertificate:
+        """Choose the largest retained set for the final output block.
+
+        In mandatory-core mode, one graph proves minimum-label feasibility. This
+        final pass restores the largest feasible retained set for each output block.
+        """
+        if not self.fixed_mandatory_core_mode:
+            certificate = self.block_certificate(histories)
+            if certificate is None:
+                raise AssertionError("final colour class is not feasible")
+            return certificate
+
+        ordered = tuple(sorted(histories))
+        common = set(self.problem.futures)
+        for history in ordered:
+            common.intersection_update(self.problem.admissible[history])
+        if not self.problem.mandatory <= common:
+            raise AssertionError("mandatory future missing from a final block")
+        optional = sorted(common - self.problem.mandatory)
+        for size in range(len(optional), -1, -1):
+            for extra in combinations(optional, size):
+                self.retained_tests += 1
+                if self.retained_tests > self.limits.retained_candidates:
+                    raise WorkLimitExceeded("final retained-set selection exceeded exact-search limit")
+                retained = frozenset((*self.problem.mandatory, *extra))
+                scope = max(self.problem.scope_loss(h, retained) for h in ordered)
+                if scope > self.problem.kappa:
+                    continue
+                width = self.problem.response_width(ordered, retained)
+                if width <= self.problem.tau:
+                    return BlockCertificate(
+                        ordered, tuple(sorted(retained)), scope, width
+                    )
+        raise AssertionError("mandatory-core feasibility should witness the final block")
 
     def enumerate_blocks(self) -> None:
         self.precompute_retained_graphs()
@@ -357,9 +410,7 @@ class Solver:
             blocks_by_label.setdefault(label, []).append(history)
         blocks = []
         for label, histories in sorted(blocks_by_label.items()):
-            certificate = self.certificates[frozenset(histories)]
-            if certificate is None:
-                raise AssertionError("colouring contains an infeasible block")
+            certificate = self.best_retained_certificate(tuple(histories))
             retained = frozenset(certificate.retained_futures)
             blocks.append({
                 "label": label,
@@ -386,6 +437,8 @@ class Solver:
             "blocks": blocks,
             "minimal_forbidden_hyperedges": [list(edge) for edge in forbidden],
             "exact_search": {
+                "fixed_mandatory_core_mode": self.fixed_mandatory_core_mode,
+                "mandatory_core_scope_upper": qstr(self.mandatory_core_scope_upper),
                 "retained_candidates_tested": self.retained_tests,
                 "compatibility_checks": self.compatibility_checks,
                 "retained_graphs_precomputed": len(self.retained_compatibilities),
