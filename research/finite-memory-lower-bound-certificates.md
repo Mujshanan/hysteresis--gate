@@ -127,3 +127,7 @@ On current head `abadae55db678974f934b0e4ed8cf3675587e013`, workflow run `532653
 ### Expanded generator regression result
 
 On code head `fd267dde76b71b49b0d6656a6ea8c2db4b2673f4`, workflow run `53265542448` reports **59 repository-wide Python tests passed**. The finite-memory components now contribute 32 tests: 17 solver, 9 verifier, and 6 generator. The added generator cases exercise a three-label instance (complete two-label assignment tree) and a response-width rejection witness, in addition to scope rejection and mutation/resource-limit checks. The other three certification jobs were still running at the time of this observation.
+
+### Completed expanded CI result
+
+Workflow run `53265542448` on code head `fd267dde76b71b49b0d6656a6ea8c2db4b2673f4` has now completed successfully: all four jobs passed, including Krawczyk certification. The Python job reports 59 tests passed. This is the confirmed all-green run covering the multi-label tree and response-rejection generator tests.
