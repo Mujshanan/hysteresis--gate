@@ -1,0 +1,76 @@
+import copy
+import json
+import unittest
+from pathlib import Path
+
+from verify_finite_memory_certificate import InvalidCertificate, verify
+
+
+FIXTURE = Path(__file__).parents[1] / "examples" / "three_history_optimality_certificate.json"
+
+
+class FiniteMemoryCertificateVerifierTests(unittest.TestCase):
+    def setUp(self):
+        self.payload = json.loads(FIXTURE.read_text(encoding="utf-8"))
+
+    def test_three_history_optimality_certificate_verifies(self):
+        result = verify(self.payload)
+        self.assertEqual(result["status"], "VERIFIED")
+        self.assertEqual(result["minimum_labels"], 2)
+        self.assertEqual(result["refutation_tree_nodes"], 4)
+
+    def test_missing_label_branch_rejected(self):
+        bad = copy.deepcopy(self.payload)
+        del bad["refutation_tree"]["children"]["0"]["children"]["0"]["children"]["0"]
+        with self.assertRaises(InvalidCertificate):
+            verify(bad)
+
+    def test_missing_retained_set_rejection_rejected(self):
+        bad = copy.deepcopy(self.payload)
+        leaf = bad["refutation_tree"]["children"]["0"]["children"]["0"]["children"]["0"]
+        leaf["rejections"] = []
+        with self.assertRaises(InvalidCertificate):
+            verify(bad)
+
+    def test_false_scope_inequality_rejected(self):
+        bad = copy.deepcopy(self.payload)
+        leaf = bad["refutation_tree"]["children"]["0"]["children"]["0"]["children"]["0"]
+        leaf["rejections"][0]["history"] = "h3"
+        with self.assertRaises(InvalidCertificate):
+            verify(bad)
+
+    def test_wrong_branch_order_rejected(self):
+        bad = copy.deepcopy(self.payload)
+        bad["refutation_tree"]["history"] = "h2"
+        with self.assertRaises(InvalidCertificate):
+            verify(bad)
+
+    def test_upper_bound_partition_must_cover_histories(self):
+        bad = copy.deepcopy(self.payload)
+        bad["upper_bound"]["blocks"][1]["histories"] = []
+        with self.assertRaises(InvalidCertificate):
+            verify(bad)
+
+    def test_one_label_base_case_needs_no_zero_label_tree(self):
+        one = {
+            "problem": {
+                "history_ids": ["h"], "future_ids": ["m"], "mandatory_futures": ["m"],
+                "admissible": {"h": ["m"]}, "responses": {"h": {"m": "0"}},
+                "future_distance": [["0"]], "tau": "0", "kappa": "0"
+            },
+            "upper_bound": {"blocks": [{"histories": ["h"], "retained_futures": ["m"]}]}
+        }
+        self.assertEqual(verify(one)["minimum_labels"], 1)
+        one["refutation_tree"] = {"type": "branch", "history": "h", "children": {}}
+        with self.assertRaises(InvalidCertificate):
+            verify(one)
+
+    def test_float_rejected(self):
+        bad = copy.deepcopy(self.payload)
+        bad["problem"]["tau"] = 0.0
+        with self.assertRaises(InvalidCertificate):
+            verify(bad)
+
+
+if __name__ == "__main__":
+    unittest.main()
