@@ -165,7 +165,7 @@ def verify_upper(instance: Instance, upper: dict[str, Any]) -> int:
     return len(blocks)
 
 
-def verify_leaf(instance: Instance, assigned: dict[str, int], leaf: dict[str, Any]) -> None:
+def verify_leaf(instance: Instance, assigned: dict[str, int], leaf: dict[str, Any]) -> int:
     block = leaf.get("block")
     rows = leaf.get("rejections")
     require(isinstance(block, list) and block, "refutation leaf needs a nonempty block")
@@ -202,23 +202,33 @@ def verify_leaf(instance: Instance, assigned: dict[str, int], leaf: dict[str, An
             require(actual > instance.tau, "claimed response rejection is false")
         else:
             raise InvalidCertificate("rejection kind must be 'scope' or 'response'")
+    return len(candidates)
 
 
-def verify_tree(instance: Instance, tree: dict[str, Any], labels: int, max_nodes: int = 2_000_000) -> int:
+def verify_tree(
+    instance: Instance,
+    tree: dict[str, Any],
+    labels: int,
+    max_nodes: int = 2_000_000,
+    max_total_candidates: int = 2_000_000,
+) -> tuple[int, int]:
     require(labels >= 1, "refutation tree requires at least one label")
     require(isinstance(tree, dict), "refutation_tree must be an object")
     nodes = 0
+    total_candidates = 0
     expected_order = list(instance.histories)
 
     def visit(node: dict[str, Any], assigned: dict[str, int]) -> None:
-        nonlocal nodes
+        nonlocal nodes, total_candidates
         nodes += 1
         if nodes > max_nodes:
             raise WorkLimitExceeded("refutation-tree verification exceeds node limit")
         require(isinstance(node, dict), "tree node must be an object")
         kind = node.get("type")
         if kind == "infeasible":
-            verify_leaf(instance, assigned, node)
+            total_candidates += verify_leaf(instance, assigned, node)
+            if total_candidates > max_total_candidates:
+                raise WorkLimitExceeded("total retained-set verification records exceed candidate limit")
             return
         require(kind == "branch", "tree node type must be branch or infeasible")
         remaining = [h for h in expected_order if h not in assigned]
@@ -235,10 +245,17 @@ def verify_tree(instance: Instance, tree: dict[str, Any], labels: int, max_nodes
             visit(children[str(i)], child_assignment)
 
     visit(tree, {})
-    return nodes
+    return nodes, total_candidates
 
 
-def verify(payload: dict[str, Any], max_candidates: int = 1_000_000, max_nodes: int = 2_000_000) -> dict[str, Any]:
+def verify(
+    payload: dict[str, Any],
+    max_candidates: int = 1_000_000,
+    max_nodes: int = 2_000_000,
+    max_total_candidates: int = 2_000_000,
+) -> dict[str, Any]:
+    require(max_candidates > 0 and max_nodes > 0 and max_total_candidates > 0,
+            "verification limits must be positive integers")
     instance = Instance(payload["problem"], max_candidates=max_candidates)
     upper_labels = verify_upper(instance, payload["upper_bound"])
     require(upper_labels >= 1, "M=0 is invalid")
@@ -249,10 +266,13 @@ def verify(payload: dict[str, Any], max_candidates: int = 1_000_000, max_nodes: 
                 "lower_bound": "nonempty history universe requires at least one label",
                 "refutation_tree_nodes": 0}
     require("refutation_tree" in payload, "M>=2 requires a lower-bound refutation tree")
-    nodes = verify_tree(instance, payload["refutation_tree"], upper_labels - 1, max_nodes=max_nodes)
+    nodes, candidate_records = verify_tree(
+        instance, payload["refutation_tree"], upper_labels - 1,
+        max_nodes=max_nodes, max_total_candidates=max_total_candidates,
+    )
     return {"status": "VERIFIED", "minimum_labels": upper_labels,
             "upper_bound_labels": upper_labels, "lower_bound_labels": upper_labels,
-            "refutation_tree_nodes": nodes,
+            "refutation_tree_nodes": nodes, "refutation_candidate_records": candidate_records,
             "scope": "declared finite history/future universe only"}
 
 
@@ -261,12 +281,14 @@ def main() -> int:
     parser.add_argument("certificate", help="certificate JSON containing problem, upper_bound, refutation_tree")
     parser.add_argument("--max-candidates", type=int, default=1_000_000)
     parser.add_argument("--max-tree-nodes", type=int, default=2_000_000)
+    parser.add_argument("--max-total-candidates", type=int, default=2_000_000)
     args = parser.parse_args()
     try:
         payload = json.loads(Path(args.certificate).read_text(encoding="utf-8"))
-        if args.max_candidates <= 0 or args.max_tree_nodes <= 0:
+        if args.max_candidates <= 0 or args.max_tree_nodes <= 0 or args.max_total_candidates <= 0:
             raise InvalidCertificate("verification limits must be positive integers")
-        result = verify(payload, max_candidates=args.max_candidates, max_nodes=args.max_tree_nodes)
+        result = verify(payload, max_candidates=args.max_candidates, max_nodes=args.max_tree_nodes,
+                        max_total_candidates=args.max_total_candidates)
         print(json.dumps(result, indent=2, sort_keys=True))
         return 0
     except WorkLimitExceeded as exc:
