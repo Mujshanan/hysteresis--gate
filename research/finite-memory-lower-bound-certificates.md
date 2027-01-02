@@ -101,3 +101,7 @@ This is an initial executable implementation and tiny fixture, not yet an indepe
 ### Current CI observation
 
 On commit `e8e63ee59a59f16721948883c5705690411c9de3`, workflow run `53265149767` executed the expanded test suite. The `python-tests`, `regime-event-certification`, and `event-derivative-certification` jobs passed. At the time of this update, `krawczyk-certification` was still running; no conclusion is claimed for that job. The Python test job therefore provides an automated replay of all 26 unit tests, including the nine new verifier tests.
+
+### Completed CI result
+
+The same workflow run `53265149767` subsequently completed successfully on code head `e8e63ee59a59f16721948883c5705690411c9de3). All four jobs passed, including `krawczyk-certification`. The repository-wide Python test job reports **53 tests passed**; the two finite-memory test modules contribute 26 of those (17 solver and 9 verifier tests). This is the first confirmed automated replay of the independent verifier fixture on the PR branch. Later documentation-only commits are not covered by that exact-head run.
