@@ -138,5 +138,25 @@ class FiniteMemoryCertificateVerifierTests(unittest.TestCase):
 
 
 
+    def test_unhashable_mandatory_identifier_rejected_cleanly(self):
+        bad = copy.deepcopy(self.payload)
+        bad["problem"]["mandatory_futures"] = [["m"]]
+        with self.assertRaises(InvalidCertificate):
+            verify(bad)
+
+    def test_unhashable_admissible_identifier_rejected_cleanly(self):
+        bad = copy.deepcopy(self.payload)
+        bad["problem"]["admissible"]["h1"] = [["m"]]
+        with self.assertRaises(InvalidCertificate):
+            verify(bad)
+
+    def test_unhashable_upper_history_identifier_rejected_cleanly(self):
+        bad = copy.deepcopy(self.payload)
+        bad["upper_bound"]["blocks"][0]["histories"] = [["h1"], "h2"]
+        with self.assertRaises(InvalidCertificate):
+            verify(bad)
+
+
+
 if __name__ == "__main__":
     unittest.main()
