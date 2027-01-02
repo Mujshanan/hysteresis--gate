@@ -150,3 +150,10 @@ The change is on branch research/certified-forgetting-memory-core-2027-01-02, la
 - Add malformed JSON-type mutations (unhashable IDs/list members, wrong object/list shapes) and ensure the public CLI consistently returns REJECTED rather than traceback.
 - Review the verifier's trusted implementation independently, especially cubic metric validation and candidate-list materialization.
 - Measure tree-node and candidate-record growth on nontrivial finite instances. Do not extrapolate from the three-history fixtures.
+
+
+### Malformed-structure rejection tests
+
+The verifier now validates identifier element types before applying set/deduplication operations. This ensures malformed JSON values such as nested lists in mandatory-future IDs, admissibility lists, or upper-bound history lists are rejected as invalid certificates rather than leaking a raw Python TypeError from those operations.
+
+Three adversarial tests cover those cases. Latest code head is `3bce423c68d041549f68d77de855ba51d6396dba`. No workflow run was returned for this head, so these tests remain unverified by CI. The aggregate candidate-budget test and these parser tests must be included in the next complete replay.
