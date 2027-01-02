@@ -297,3 +297,27 @@ s_{\cap}(A_1,A_2)=
 If two histories share a summary value, their fibre's common core \(C\) lies inside \(A_1\cap A_2\). Thus \(s_{\cap}(A_1,A_2)\le\kappa(K)\). This is sharper than the general pairwise bound \(d_H(A_1,A_2)\le2\kappa(K)\), and equals the Hausdorff difference for nested admissibility sets.
 
 If every antipodal pair on an embedded \(S^q\) either has \(s_{\cap}>\kappa\) or mandatory-future response difference \(>\tau\), Borsuk–Ulam rules out every continuous \(q\)-coordinate narrowed summary. For weighted finite futures, replace \(s_{\cap}\) by the maximum weight of each side's set difference from the pairwise intersection.
+
+
+## 12. Joint choice of summary and retained future set
+
+The maximal common core \(C_K(z)=\cap_{h\in K^{-1}(z)}\mathcal A(h)\) minimizes scope loss for a fixed summary but can retain futures whose response variation is too large. The general narrowed representation chooses a compact set \(G(z)\) with
+
+\[
+\mathcal F_{\mathrm{must}}\subseteq G(z)\subseteq C_K(z).
+\]
+
+Its scope loss is the maximal \(d_H(\mathcal A(h),G(z))\); its response width is evaluated only over \(G(z)\). The maximum-core construction is a special case, not necessarily Pareto-optimal.
+
+## 13. Approximate lifecycle transfer with selected retained futures
+
+Let \(G_0(z)\) be a source retained set and \(G_1(z)=\Theta(G_0(z))\), with \(\Theta\) \(L\)-Lipschitz. Require target inner inclusion \(G_1(z)\subseteq\cap_h\mathcal A_1(Th)\), target outer coverage of every target-admissible future within \(\delta_A\) of \(\Theta(\mathcal A_0(h))\), summary-fibre compatibility (each target fibre preimage lies within a source fibre or has its own verified source width bound), and per-history response correspondence at most \(\eta_T\) on \(G_0\).
+
+Then
+
+\[
+\kappa_1\le\delta_A+L\kappa_0,\qquad
+\tau_1\le\tau_0+2\eta_T.
+\]
+
+The target inner set must be verified; approximate set proximity alone does not produce a common future. Injectivity of \(\Theta\) is unnecessary for these one-sided estimates. The theorem is conditional and not yet formalized or applied to a structural model.
