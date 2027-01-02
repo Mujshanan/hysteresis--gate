@@ -33,6 +33,8 @@ class FiniteMemoryCertificateGeneratorTests(unittest.TestCase):
         result = verify(generated)
         self.assertEqual(result["minimum_labels"], 3)
         self.assertGreater(result["refutation_tree_nodes"], 4)
+        self.assertEqual(generated["refutation_tree"]["label_symmetry"], "restricted-growth")
+        self.assertEqual(set(generated["refutation_tree"]["children"]), {"0"})
 
     def test_response_rejection_round_trips(self):
         payload = {
