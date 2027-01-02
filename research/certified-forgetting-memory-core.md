@@ -399,3 +399,12 @@ G_t(w)\subseteq\bigcap_{h\in P_w}\mathcal A_t(h),
 Then verify transfer inner/outer admissibility, pairwise response constants and both lifecycle recurrences. Keep physical branch/margin evidence separate from numeric budgets. Store exact model/QoI/future/summary/verifier digests, complete fibre or cover-preimage representation, retained-set decoder, enclosures and branch graph.
 
 Return CERTIFIED only when all applicable obligations pass. Verified separating pairs or domain mismatches are counterexamples; unresolved enclosures, fibres or coverage give ABSTAIN/NARROW. Solver success is not a substitute.
+
+
+## 21. Finite-state memory: hypergraph coloring
+
+For a finite discrete history set, continuous Euclidean dimension is not meaningful: any finite set can be injectively labelled by one real coordinate. Use minimum label count.
+
+For each nonempty history subset \(S\), enumerate retained future masks \(G\) with \(\mathcal F_{\mathrm{must}}\subseteq G\subseteq\cap_{h\in S}\mathcal A(h)\). Mark \(S\) feasible if some \(G\) satisfies scope and response bounds. Feasibility is hereditary. The inclusion-minimal infeasible subsets form a forbidden hypergraph, and the minimum number of summary labels equals its chromatic number; fixed-length bits are \(\lceil\log_2 M^*\rceil\).
+
+Pairwise checks are not complete: with mandatory \(m\), admissibility sets \(\{m,a,b\},\{m,a,c\},\{m,b,c\}\), distances \(d(m,a)=d(m,b)=d(m,c)=2\), and pairwise optional distances 1, every pair is feasible at scope 1 but the triple is infeasible. Exact enumeration is valid only for the declared finite state/future universe; continuous-domain claims need a separate coverage proof.
