@@ -24,6 +24,10 @@ class WorkLimitExceeded(RuntimeError):
     pass
 
 
+def require_positive_int(value: object, where: str) -> None:
+    require(type(value) is int and value > 0, f"{where} must be a positive integer")
+
+
 def q(value: object, where: str) -> Fraction:
     if isinstance(value, bool) or isinstance(value, float):
         raise InvalidCertificate(f"{where}: floats are forbidden; use integers or rational strings")
@@ -42,6 +46,7 @@ def require(condition: bool, message: str) -> None:
 
 class Instance:
     def __init__(self, raw: dict[str, Any], max_candidates: int = 1_000_000):
+        require_positive_int(max_candidates, "max_candidates")
         self.max_candidates = max_candidates
         require(isinstance(raw, dict), "problem must be an object")
         try:
@@ -237,7 +242,7 @@ def verify_leaf(
             require(actual > instance.tau, "claimed response rejection is false")
         else:
             raise InvalidCertificate("rejection kind must be 'scope' or 'response'")
-    return len(candidates)
+    return candidate_count
 
 
 def verify_tree(
@@ -247,6 +252,8 @@ def verify_tree(
     max_nodes: int = 2_000_000,
     max_total_candidates: int = 2_000_000,
 ) -> tuple[int, int]:
+    require_positive_int(max_nodes, "max_nodes")
+    require_positive_int(max_total_candidates, "max_total_candidates")
     require(labels >= 1, "refutation tree requires at least one label")
     require(isinstance(tree, dict), "refutation_tree must be an object")
     nodes = 0
@@ -302,8 +309,9 @@ def verify(
     max_total_candidates: int = 2_000_000,
 ) -> dict[str, Any]:
     require(isinstance(payload, dict), "certificate must be an object")
-    require(max_candidates > 0 and max_nodes > 0 and max_total_candidates > 0,
-            "verification limits must be positive integers")
+    require_positive_int(max_candidates, "max_candidates")
+    require_positive_int(max_nodes, "max_nodes")
+    require_positive_int(max_total_candidates, "max_total_candidates")
     instance = Instance(payload["problem"], max_candidates=max_candidates)
     upper_labels = verify_upper(instance, payload["upper_bound"])
     require(upper_labels >= 1, "M=0 is invalid")
