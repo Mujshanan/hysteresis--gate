@@ -3,7 +3,7 @@ import json
 import unittest
 from pathlib import Path
 
-from verify_finite_memory_certificate import InvalidCertificate, verify
+from verify_finite_memory_certificate import InvalidCertificate, WorkLimitExceeded, verify
 
 
 FIXTURE = Path(__file__).parents[1] / "examples" / "three_history_optimality_certificate.json"
@@ -64,6 +64,10 @@ class FiniteMemoryCertificateVerifierTests(unittest.TestCase):
         one["refutation_tree"] = {"type": "branch", "history": "h", "children": {}}
         with self.assertRaises(InvalidCertificate):
             verify(one)
+
+    def test_tree_verification_limit_abstains(self):
+        with self.assertRaises(WorkLimitExceeded):
+            verify(self.payload, max_nodes=1)
 
     def test_float_rejected(self):
         bad = copy.deepcopy(self.payload)
