@@ -126,14 +126,19 @@ class CertificateGenerator:
             if not remaining:
                 raise AssertionError("a feasible complete assignment exists below the claimed minimum")
             history = remaining[0]
+            # Labels are interchangeable. Enumerate restricted-growth assignments:
+            # introduce only the next unused label, avoiding factorially many relabelings.
+            next_label = max(assigned.values(), default=-1) + 1
             children = {}
-            for label in range(labels):
+            for label in range(min(labels - 1, next_label) + 1):
                 child_assignment = dict(assigned)
                 child_assignment[history] = label
                 children[str(label)] = visit(child_assignment)
             return {"type": "branch", "history": history, "children": children}
 
-        return visit({})
+        root = visit({})
+        root["label_symmetry"] = "restricted-growth"
+        return root
 
     def generate(self) -> dict[str, Any]:
         solution = self.solver.solve()
