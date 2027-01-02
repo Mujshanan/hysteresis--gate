@@ -442,3 +442,14 @@ M^*(\tau,\kappa)=
 This is exact for the declared finite universe. With rational metric and response data, the Pareto points and all breakpoints are rational; \(M^*(\tau,\kappa)\) is piecewise constant on the finite threshold grid. The fixed-length label bit count is \(\lceil\log_2 M^*(\tau,\kappa)\rceil\).
 
 The current checker solves one fixed \((\tau,\kappa)\) slice through hypergraph coloring. Full Pareto-frontier enumeration is a separate, more expensive extension and is not yet implemented.
+
+
+## 24. Complexity of finite minimum-memory labels
+
+Decision problem: given explicit finite histories/futures, rational metric and response data, thresholds \((\tau,\kappa)\), and integer \(M\), decide whether a safe narrowed summary with at most \(M\) labels exists.
+
+The problem is in NP: a certificate is a partition into at most \(M\) blocks and one retained-future mask per block. An exact verifier checks common admissibility, mandatory inclusion, Hausdorff scope and response width in polynomial time using the explicit rational input.
+
+It is NP-hard even with identical admissibility for every history, all futures mandatory, \(\kappa=0\), and fixed \(\tau=1/2\). Reduce graph colouring: for each vertex \(v\), create history \(h_v\); for each graph edge \(e=\{u,v\}\), create mandatory future \(q_e\), plus a constant-response dummy future. On \(q_e\), set responses to \(0\) at \(h_u\), \(1\) at \(h_v\), and \(1/2\) at every other history. Use a discrete future metric. A label block has response width at most \(1/2\) exactly when it contains no graph edge internally, i.e. exactly when it is an independent set. Therefore minimum safe labels equal graph chromatic number. This proves NP-completeness of the finite decision problem.
+
+**Consequence:** exact finite minimum-memory search is exponential in the worst case unless P=NP. The checker has bounded exact-search limits and returns ABSTAIN on exhaustion. This is not a complexity claim about the continuous nonlinear summary problem.
