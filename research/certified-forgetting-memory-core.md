@@ -338,3 +338,12 @@ Then
 These bounds account for cross-branch fibre merges; branchwise estimates alone do not. Define \(c_t^A=L_t\delta_t^A+\delta_t^{\mathrm{outer}}\), \(c_t^R=A_t\delta_t^R+b_t\). The scope and response ledgers compose independently by the standard affine recurrence.
 
 An unconditional lifecycle PASS additionally requires every target retained set to be common-admissible and mandatory-future-complete, positive physical tangent margin where required, and validity-domain inclusion. This theorem is conditional and not formally verified or applied to TA.
+
+
+## 15. Finite cover-to-retained-future certificate
+
+For a finite open cover \(U_i\) of compact history space, take a subordinate partition of unity \(\varphi_i\) and summary \(K(h)=(\varphi_i(h))\) into the nerve. For each realized simplex \(\sigma\), define the compact support region \(H_\sigma=\cap_{i\in\sigma}\operatorname{supp}\varphi_i\). Supply a compact retained set \(G_\sigma\) common-admissible and mandatory-future-complete on \(H_\sigma\), with scope loss at most \(\kappa\) and response width at most \(\tau\) there. Equal summary values have equal supports, proving safety.
+
+A finite nerve of dimension \(d\) admits a PL embedding in \(\mathbb R^{2d+1}\). A checker needs an explicit rational vertex assignment and exact pairwise simplex-intersection checks; the generic existence bound alone is not a replayable witness.
+
+For interval uncertainty \(Z\) in the summary value, compute all possible supports \(\Sigma(Z)\) and use \(G(Z)=\cap_{\sigma\in\Sigma(Z)}G_\sigma\). Recheck mandatory futures, common admissibility, scope and response over the union of possible support regions. If the robust intersection or bounds cannot be certified, ABSTAIN/NARROW. Do not select support using an arbitrary numerical threshold.
