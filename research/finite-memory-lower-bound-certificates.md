@@ -131,3 +131,22 @@ On code head `fd267dde76b71b49b0d6656a6ea8c2db4b2673f4`, workflow run `532655424
 ### Completed expanded CI result
 
 Workflow run `53265542448` on code head `fd267dde76b71b49b0d6656a6ea8c2db4b2673f4` has now completed successfully: all four jobs passed, including Krawczyk certification. The Python job reports 59 tests passed. This is the confirmed all-green run covering the multi-label tree and response-rejection generator tests.
+
+## 10. Aggregate verifier work budget and adversarial regression
+
+A verifier audit found that the retained-set candidate limit was enforced independently at each infeasible leaf. A large tree could therefore multiply the nominal candidate budget across many leaves. The verifier now enforces both:
+- a per-leaf retained-set candidate cap (CLI option --max-candidates, default 1,000,000); and
+- an aggregate retained-set record cap across the entire refutation tree (CLI option --max-total-candidates, default 2,000,000).
+
+The replay result reports refutation_candidate_records alongside the tree-node count. Exceeding either budget returns ABSTAIN; it cannot be interpreted as a lower-bound proof.
+
+A new adversarial regression constructs a three-history, two-label refutation tree with six infeasible leaves. It checks that all six leaf candidate records are counted and that an aggregate limit of five causes work-limit abstention. The existing fixture remains the exact two-label finite-universe example.
+
+The change is on branch research/certified-forgetting-memory-core-2027-01-02, latest commit 1aa70ecd0dcac36afe6a6b24d696187b757dd2f3. The added test and verifier change have not yet been observed in a successful CI run. No new CI run was returned for this head at the time of this note. Do not describe the expanded verifier as CI-validated until a workflow run covers this exact code head.
+
+### Remaining verifier audit
+
+- Run the new aggregate-budget test and the complete repository suite on the exact head.
+- Add malformed JSON-type mutations (unhashable IDs/list members, wrong object/list shapes) and ensure the public CLI consistently returns REJECTED rather than traceback.
+- Review the verifier's trusted implementation independently, especially cubic metric validation and candidate-list materialization.
+- Measure tree-node and candidate-record growth on nontrivial finite instances. Do not extrapolate from the three-history fixtures.
