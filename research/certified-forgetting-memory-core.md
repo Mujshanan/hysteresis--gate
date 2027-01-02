@@ -1,0 +1,261 @@
+# Certified Forgetting: Future-Metric Summaries and Transformation-Compatible Reuse
+
+**Status:** Research specification and paper-level derivations consolidated 2027-01-01. This document is not a Lean verification report or a completed mechanical benchmark.
+
+## Scope and ownership
+
+This repository owns the **memory component** of Certified Forgetting Under Transformation: future-response metrics, admissibility-preserving summaries, summary-width bounds, transformation-compatible reuse, and the NAFEMS memory benchmark.
+
+It does not own the complete nonlinear truss stability theorem or the TA lifecycle integration. Those require separate mechanical and lifecycle owners/interfaces. REV/LOCK remains an algebraic precedence component, not a complete cache key.
+
+## 1. Futures, not snapshots
+
+A future experiment is a complete lifecycle sequence followed by a QoI query:
+
+\[
+e=(T_1,\ldots,T_n,q).
+\]
+
+For history \(h\), let \(\mathcal A(h)\) be the set of declared experiments admissible from \(h\). An experiment is admissible only if every intermediate transformation is defined, every intermediate state is valid, and the final query is defined.
+
+Define the extended future distance
+
+\[
+d_{\mathcal F,\Phi}(h_1,h_2)=
+\begin{cases}
+\sup_{e\in\mathcal A(h_1)}
+|\Phi_e(h_1)-\Phi_e(h_2)|,
+&\mathcal A(h_1)=\mathcal A(h_2),\\
++\infty,&\mathcal A(h_1)\ne\mathcal A(h_2).
+\end{cases}
+\]
+
+The empty common future set has response supremum zero, but it is not a useful operational guarantee by itself. Domain mismatch is a logical obligation, not a finite numerical error.
+
+If future interventions depend on observations, the future object must be a policy, not just a fixed sequence.
+
+## 2. Admissibility-constrained summary width
+
+For continuous \(K:\mathcal H\to\mathbb R^q\), define
+
+\[
+W(K)=\sup_{z\in K(\mathcal H)}
+\operatorname{diam}_{d_{\mathcal F,\Phi}}K^{-1}(z).
+\]
+
+A summary is safe at tolerance \(\tau\) when
+
+\[
+K(h_1)=K(h_2)\Longrightarrow
+\begin{cases}
+\mathcal A(h_1)=\mathcal A(h_2),\\
+\sup_{e\in\mathcal A(h_1)}
+|\Phi_e(h_1)-\Phi_e(h_2)|\le\tau.
+\end{cases}
+\]
+
+The infimal width and attained minimum dimension are different:
+
+\[
+\varepsilon_q^A=
+\inf_{\substack{K\in C(\mathcal H,\mathbb R^q)\\K\text{ preserves }\mathcal A}}W(K),
+\]
+
+\[
+q_A^*(\tau)=
+\min\{q:\exists K\in C(\mathcal H,\mathbb R^q),\
+K\text{ preserves }\mathcal A,\ W(K)\le\tau\}.
+\]
+
+Do not infer attainment from \(\varepsilon_q^A\le\tau\).
+
+Exact future equivalence is equality of complete future signatures (admissible-future set plus all admissible responses). A safe summary may distinguish histories that are exactly future-equivalent; faithful encoding of the quotient is a stronger, separate requirement.
+
+## 3. Established abstract derivations (conditional on stated assumptions)
+
+### Linear Euclidean response theorem
+
+For \(\mathcal H=B^N\), response signature \(F(h)=Sh\), and future distance \(d(h_1,h_2)=\|S(h_1-h_2)\|_2\), let \(\sigma_j\) be the ordered singular values of \(S\), padded by zeros. Then
+
+\[
+\varepsilon_q^*=2\sigma_{q+1}.
+\]
+
+The upper bound is attained by the first \(q\) right-singular coordinates. The lower bound follows from Borsuk–Ulam on the sphere in the first \(q+1\) right-singular directions. Thus
+
+\[
+q_{\min}(\tau)=\#\{j:\sigma_j>\tau/2\}.
+\]
+
+This formula is specific to the unit-ball domain and Euclidean response norm. For a maximum-over-futures norm or another norm, use the induced norm; SVD is generally a comparison bound, not an exact formula.
+
+### Nonlinear local lower bound
+
+Let \(F\) map histories into a normed future-response space. Suppose a radius-\(\rho\) ball in a \((q+1)\)-dimensional subspace is contained in the certified domain, the derivative is \(L_F\)-Lipschitz, and its minimum gain on that subspace at \(h_0\) is at least \(\gamma_{q+1}\). Then every continuous \(q\)-coordinate summary has width at least
+
+\[
+L_q=\max\{0,2\rho\gamma_{q+1}-L_F\rho^2\}.
+\]
+
+This is a local topological obstruction, not a global nonlinear width formula.
+
+### Finite-query lower bound
+
+A finite collection of admissible futures can disprove a proposed dimension. For \(P\) sampled queries, let \(B_0\) be the sampled response-sensitivity matrix. Under common admissibility and a uniform derivative-variation bound, a conservative maximum-norm lower bound is
+
+\[
+L_q\ge
+\max\left\{0,
+\frac{2\rho\,\underline\sigma_{q+1}(B_0)}{\sqrt P}
+-L_F\rho^2\right\}.
+\]
+
+A finite query set alone cannot certify global safety.
+
+### Finite-net upper bound
+
+If the future space is compact and response differences are uniformly \(2L\)-Lipschitz in the future variable, a \(\delta\)-net \(N_\delta\) gives
+
+\[
+d(h_1,h_2)\le
+\max_{e\in N_\delta}|\Phi_e(h_1)-\Phi_e(h_2)|+2L\delta.
+\]
+
+Safety requires verified future coverage, regularity, and a bound over every summary fibre.
+
+### Global projection and fibre-path bounds
+
+For compact convex \(\mathcal Y\), fixed orthonormal \(Q\), and \(K_Q(y)=Q^\top(y-y_0)\), put \(P_Q=I-QQ^\top\). If
+
+\[
+\eta(Q)=\sup_{y,e}\|P_Q\nabla_y\Phi_e(y)\|_2,
+\]
+
+then
+
+\[
+W(K_Q)\le\operatorname{diam}(\mathcal Y)\eta(Q).
+\]
+
+More generally, for a \(C^1\) summary \(\psi\) whose fibres are path connected with uniform intrinsic path diameter \(D_\psi\), if discarded-direction sensitivity on \(\ker D\psi(y)\) is uniformly at most \(\eta\), then
+
+\[
+W(\psi)\le\eta D_\psi.
+\]
+
+Local tangent bounds do not control disconnected components of a fibre.
+
+## 4. Transformation-compatible reuse
+
+For \(T:\mathcal V_0\to\mathcal H_1\), distinguish:
+
+1. **State sufficiency:** equal transformed states have the same target future signature.
+2. **Summary descent:** a source summary factors continuously through \(T\) only when it is constant on transformation fibres; for continuity, use the quotient-map hypothesis.
+3. **Response transfer:** target responses and admissibility are uniformly related to source futures.
+
+If per-history response discrepancy is bounded by \(\eta_T\), target queries have a valid source pullback, admissibility matches, and the summary descends, source width \(\tau_0\) gives target width
+
+\[
+\tau_1\le\tau_0+2\eta_T.
+\]
+
+A continuous section \(s\) with \(T\circ s=\mathrm{id}\) gives another sufficient no-increase construction: \(K_1=K_0\circ s\). Under approximate metric transfer \(d_1(y_1,y_2)\le A d_0(sy_1,sy_2)+b\), tolerance transfers to \(A\tau+b\).
+
+Neither section nor descent is necessary in every case. Failure of a sufficient condition is not itself proof of dimension increase.
+
+Query expansion at fixed history space is monotone: the future metric and every fixed summary's fibre width can only increase or stay equal. Uncovered new futures require narrowing or a new certificate.
+
+## 5. Important topology example
+
+Let the source be \(X=[0,1]\), with future signature
+
+\[
+F_0(t)=(\cos2\pi t,\sin2\pi t).
+\]
+
+The source summary \(K_0(t)=t\) is one-dimensional and has zero width. The quotient transformation \(T(t)=F_0(t)\) maps to \(Y=S^1\), preserving every future response exactly and identifying the endpoints.
+
+On \(S^1\), every continuous scalar summary has an antipodal equal-summary pair by Borsuk–Ulam, with future distance 2. Thus for tolerances below 2, the target requires two Euclidean coordinates. A quotient transformation can therefore increase minimum continuous safe-summary dimension even when future responses are exactly preserved.
+
+A continuous section and summary descent are sufficient no-increase mechanisms, not necessary conditions.
+
+## 6. Admissibility boundaries
+
+A summary must factor the target admissibility signature:
+
+\[
+K(h_1)=K(h_2)\Rightarrow\mathcal A(h_1)=\mathcal A(h_2).
+\]
+
+If futures are admitted by continuous margins \(c(h,e)\le0\), retain signed margins rather than only Boolean regime flags. For an interval enclosure \(c\in[\underline c,\overline c]\):
+
+- \(\overline c\le0\): admissibility certified.
+- \(\underline c>0\): inadmissibility certified.
+- Otherwise: ABSTAIN or narrow the validity/future domain.
+
+A full-domain certificate preserves identical admissibility in each fibre. A narrowed certificate must explicitly identify the common future subset and excluded experiments. Empty common future sets do not count as a useful zero-width success.
+
+## 7. Lifecycle budget
+
+For a target summary fibre, cross-branch pairs must be checked; branchwise bounds alone are insufficient.
+
+If target-summary compatibility gives source distance at most \(\tau_t+\delta_t\), and pairwise response transfer satisfies
+
+\[
+d_{t+1}(T_th_1,T_th_2)
+\le A_t d_t(h_1,h_2)+b_t,
+\]
+
+then
+
+\[
+\tau_{t+1}\le A_t\tau_t+A_t\delta_t+b_t.
+\]
+
+Here \(b_t\) is pairwise physical/model transfer error and \(\delta_t\) is summary-partition change. Convert per-history error bounds to pairwise bounds consistently. Admissibility mismatch is never a numerical ledger term.
+
+Across multiple stages, compose the recurrence along every certified lifecycle path and take the worst reachable branch. Verify cross-branch fibres and target admissibility.
+
+## 8. Benchmark and proof obligations
+
+### NAFEMS memory benchmark
+Candidate upper path: shifted-play peak comparison, histogram bound, derivative cases, first-entry argument and credit stack. The peak comparison requires a common almost-everywhere variational-inequality set and an absolutely-continuous positive-part argument. Full event-pairing and first-entry replay remains to be independently checked. A matching lower bound for every continuous summary is still open. Do not claim minimality from the upper bound.
+
+### Truss transformation benchmark
+Freeze actual source/target models, validity domains, futures and QoIs. Verify the equilibrium branch and tangent margin. Compute the complete QoI derivative
+
+\[
+D_y\Phi_e=g_y-g_zG_z^{-1}G_y,
+\]
+
+including direct parameter dependence. Enclose future-observable gains and nonlinear variation. Construct a global summary and verify its fibres and admissibility. No model-specific validated truss certificate is established in this document.
+
+### TA lifecycle composition
+Define the transition graph, every inspection/repair/retrofit outcome, future admissibility, validity domain, state sufficiency, target summary, cross-branch fibres, and tolerance ledger. One unresolved branch blocks an unconditional lifecycle PASS.
+
+## 9. Evidence and disposition policy
+
+- CERTIFIED: every applicable obligation is verified for the declared scope.
+- COUNTEREXAMPLE: a verified pair/future, admissibility mismatch, invalid state, or tangent direction violates a required condition.
+- ABSTAIN: neither certificate nor genuine counterexample is established; identify the missing evidence.
+- REUSE: original scope survives.
+- TRANSFER: transformed state, branch and response budget are certified.
+- NARROW: guarantee survives only on an explicitly restricted future or validity domain.
+- INVALIDATE: a previously certified assumption or scope is contradicted.
+- FAIL: a required property has a verified counterexample.
+
+A topological dimension obstruction need not provide a concrete witness pair for a particular candidate summary. Do not fabricate one if recovery fails.
+
+## 10. Current status and next work
+
+**Derived on paper under stated assumptions:** future-metric formulation; exact behavioural quotient; linear Euclidean width theorem; conditional nonlinear topological lower bound; finite-net and global fibre upper bounds; transformation transfer; quotient-compatible width; continuous-section no-increase result; query-expansion monotonicity; signed-margin admissibility handling; lifecycle recurrence.
+
+**Not established by this repository note:** Lean formalization, validated truss sensitivities/equilibrium, full NAFEMS event-ledger replay, NAFEMS matching lower bound, global nonlinear minimum-width characterization, or full TA lifecycle certificate.
+
+Next order:
+1. Formalize the linear width and transformation-transfer lemmas.
+2. Complete NAFEMS event replay and seek an independent lower bound.
+3. Acquire the actual truss source/target model and compute validated tangent/response enclosures.
+4. Specify TA transition branches and cross-branch certificate rules.
+
+No universal sharp characterization for nonlinear history-dependent structures is claimed. No novelty claim is made.
