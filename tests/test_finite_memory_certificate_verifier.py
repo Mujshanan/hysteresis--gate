@@ -241,6 +241,7 @@ class FiniteMemoryCertificateVerifierTests(unittest.TestCase):
         # Make the mandatory future response-incompatible on h1,h2.
         compact["problem"]["responses"]["h2"]["m"] = "2"
         compact["problem"]["responses"]["h3"]["m"] = "2"
+        compact["problem"]["kappa"] = "2"
         # Two blocks suffice: h1 alone, and the response-compatible pair h2,h3.
         compact["upper_bound"]["blocks"] = [
             {"histories": ["h1"], "retained_futures": ["m"]},
