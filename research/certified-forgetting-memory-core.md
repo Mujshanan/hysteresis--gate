@@ -559,3 +559,12 @@ If each stratum is Ahlfors/metric-regular of dimension \(d_r\), with packing and
 \]
 
 This gives a finite-bit entropy law. It does not identify primitive-profile entropy with future-response cache entropy unless the two metrics are proved equivalent or comparable on the declared domain.
+
+
+## 32. Precomputed retained compatibility graphs
+
+The finite checker now precomputes one compatibility graph per candidate retained set. Eligible vertices are histories for which the retained set is admissible and its scope loss is within budget. Incompatibility edges join pairs whose response distance over that retained set exceeds tau. A history block is feasible exactly when it is contained in the eligible vertex set and independent in at least one retained-set graph.
+
+This implements the union-of-graphs characterization and avoids recomputing scope and pairwise response tests for every history block. A separate compatibility-check work limit returns ABSTAIN. Retained sets are visited in descending size and deterministic order, preserving the prior largest-retained-set tie-break.
+
+Regression evidence: the test suite now compares the precomputed graph result against direct retained-set enumeration for every nonempty subset of the three-history example. It also tests ABSTAIN on compatibility-check exhaustion. Local replay: 13/13 tests pass. The sample precomputes six nonempty graphs, checks eight retained candidates and three history pairs, and returns the same exact two-label/one-bit result. This is a small correctness regression, not a general performance benchmark; worst-case complexity remains exponential.
