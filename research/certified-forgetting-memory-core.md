@@ -470,3 +470,18 @@ A finite block \(S\) is feasible exactly when there exists a retained set \(G\) 
 If G is fixed (in particular, every future mandatory), the problem is ordinary graph colouring. If each label may select its own G, feasible blocks are the union of independent-set families over several graphs; that union need not be the independent-set family of one graph, and minimal forbidden hyperedges may have size greater than two.
 
 This also suggests an implementation optimization: precompute eligible-history masks and incompatibility graphs per retained set, then test blocks against those structures. The current reference checker uses direct exact enumeration; this precomputation is not yet implemented.
+
+
+## 26. Upper witness versus minimality proof
+
+The output partition and retained set for each label block form a polynomial-size feasibility witness that \(M\) labels suffice. They can be checked independently by verifying common admissibility, mandatory futures, scope loss and response width.
+
+Claiming that \(M\) is *minimum* additionally requires proving that no \((M-1)\)-label partition exists. The finite decision problem is NP-complete, so that lower-bound task is not expected to have a generic polynomial-size certificate verifiable in polynomial time unless NP = coNP.
+
+The current reference implementation exhaustively searches the smaller label counts and returns the minimum when the search completes within its limits. It reports search counts, but does **not** emit a standalone non-colourability proof tree or SAT/DRAT proof object. Thus:
+- the returned blocks independently witness the upper bound \(M^*\le M\);
+- the minimum claim relies on trusting/replaying the exact exhaustive implementation for the lower bound;
+- an independently replayable proof tree (or an unsatisfiability proof for an exact SAT encoding) remains an open implementation obligation;
+- proof/search limit exhaustion must return ABSTAIN, not a minimum claim.
+
+This is a finite-algorithm trust boundary, not a continuous-mechanics theorem.
