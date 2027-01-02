@@ -62,6 +62,8 @@ class Instance:
         require(len(set(self.histories)) == len(self.histories), "duplicate history ID")
         require(len(set(self.futures)) == len(self.futures), "duplicate future ID")
         require(isinstance(self.mandatory, list) and self.mandatory, "mandatory_futures must be nonempty")
+        require(all(isinstance(x, str) and x for x in self.mandatory),
+                "mandatory future IDs must be nonempty strings")
         require(len(set(self.mandatory)) == len(self.mandatory), "duplicate mandatory future")
         require(set(self.mandatory) <= set(self.futures), "unknown mandatory future")
         require(self.tau >= 0 and self.kappa >= 0, "tau and kappa must be nonnegative")
@@ -75,7 +77,10 @@ class Instance:
         for h in self.histories:
             a = self.admissible_raw[h]
             r = self.responses_raw[h]
-            require(isinstance(a, list) and len(a) == len(set(a)), f"admissible[{h}] must be a duplicate-free list")
+            require(isinstance(a, list), f"admissible[{h}] must be a list")
+            require(all(isinstance(e, str) and e for e in a),
+                    f"admissible[{h}] must contain nonempty future IDs")
+            require(len(a) == len(set(a)), f"admissible[{h}] must be duplicate-free")
             require(set(a) <= set(self.futures), f"admissible[{h}] contains unknown future")
             require(set(self.mandatory) <= set(a), f"history {h} omits a mandatory future")
             require(isinstance(r, dict) and set(r) == set(a), f"responses[{h}] must be defined exactly on admissible[{h}]")
@@ -154,6 +159,8 @@ def verify_upper(instance: Instance, upper: dict[str, Any]) -> int:
         hs, gs = item.get("histories"), item.get("retained_futures")
         require(isinstance(hs, list) and hs, f"upper block {index} has no histories")
         require(isinstance(gs, list) and gs, f"upper block {index} has no retained futures")
+        require(all(isinstance(h, str) and h for h in hs), f"upper block {index} history IDs must be nonempty strings")
+        require(all(isinstance(g, str) and g for g in gs), f"upper block {index} future IDs must be nonempty strings")
         require(len(hs) == len(set(hs)), f"upper block {index} repeats a history")
         require(len(gs) == len(set(gs)), f"upper block {index} repeats a future")
         require(set(hs) <= set(instance.histories), f"upper block {index} contains unknown history")
@@ -169,6 +176,7 @@ def verify_leaf(instance: Instance, assigned: dict[str, int], leaf: dict[str, An
     block = leaf.get("block")
     rows = leaf.get("rejections")
     require(isinstance(block, list) and block, "refutation leaf needs a nonempty block")
+    require(all(isinstance(h, str) and h for h in block), "refutation leaf history IDs must be nonempty strings")
     require(len(block) == len(set(block)), "refutation leaf repeats a history")
     require(set(block) <= set(assigned), "leaf block contains an unassigned history")
     labels = {assigned[h] for h in block}
@@ -179,7 +187,9 @@ def verify_leaf(instance: Instance, assigned: dict[str, int], leaf: dict[str, An
     for row in rows:
         require(isinstance(row, dict), "rejection row must be an object")
         gs = row.get("retained_futures")
-        require(isinstance(gs, list) and len(gs) == len(set(gs)), "rejection retained_futures malformed")
+        require(isinstance(gs, list), "rejection retained_futures malformed")
+        require(all(isinstance(g, str) and g for g in gs), "rejection future IDs must be nonempty strings")
+        require(len(gs) == len(set(gs)), "rejection retained_futures contains duplicates")
         key = tuple(sorted(gs))
         require(key not in indexed, "duplicate retained-set rejection")
         indexed[key] = row
@@ -254,6 +264,7 @@ def verify(
     max_nodes: int = 2_000_000,
     max_total_candidates: int = 2_000_000,
 ) -> dict[str, Any]:
+    require(isinstance(payload, dict), "certificate must be an object")
     require(max_candidates > 0 and max_nodes > 0 and max_total_candidates > 0,
             "verification limits must be positive integers")
     instance = Instance(payload["problem"], max_candidates=max_candidates)
