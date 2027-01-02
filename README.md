@@ -5,6 +5,7 @@ Fail-closed gating over history-dependent plasticity.
 ## Research notes
 
 - [Certified forgetting: future-metric summaries and transformation-compatible reuse](research/certified-forgetting-memory-core.md)
+- [Portable lower-bound certificates for finite safe-memory labels](research/finite-memory-lower-bound-certificates.md)
 - [Scalar play: uniform sensitivity and threshold-profile regularity](research/scalar-play-threshold-profile.md)
 - [Finite redistribution Neumann gate](research/finite-redistribution-neumann-gate.md)
 - [Mechanical redistribution operator audit template](research/mechanical-redistribution-operator-audit-2026-12-28.md)
