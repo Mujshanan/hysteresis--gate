@@ -417,3 +417,28 @@ The finite checker reports a Hausdorff scope value and exact excluded-future ide
 If futures are categorical or non-substitutable, use a discrete metric or a separate weighted exclusion/capability-loss ledger. Mandatory futures remain hard inclusion constraints. The checker output lists the exact excluded futures per history so a small geometric scope score cannot hide operational capability loss.
 
 The checker remains exact only for the declared finite future/history universe. Its metric is validated as a genuine finite metric; it does not infer the semantic suitability of that metric.
+
+
+## 23. Exact finite memory–scope Pareto frontier
+
+For a finite history block \(B\), enumerate all retained sets \(G\) with \(\mathcal F_{\mathrm{must}}\subseteq G\subseteq\cap_{h\in B}\mathcal A(h)\). Each has cost pair
+
+\[
+(\kappa_B(G),\tau_B(G))
+=
+\left(
+\max_{h\in B}d_H(\mathcal A(h),G),
+\max_{h_1,h_2\in B}\sup_{e\in G}|\Phi_e(h_1)-\Phi_e(h_2)|
+\right).
+\]
+
+Discard dominated pairs to obtain the block Pareto set \(P(B)\). For a partition \(\Pi\) into at most \(M\) blocks and one retained set per block, aggregate costs by coordinatewise maximum. Let \(P_M\) be the nondominated aggregate pairs over all such partitions and retained sets. Then
+
+\[
+M^*(\tau,\kappa)=
+\min\{M:\exists(\kappa',\tau')\in P_M,\ \kappa'\le\kappa,\ \tau'\le\tau\}.
+\]
+
+This is exact for the declared finite universe. With rational metric and response data, the Pareto points and all breakpoints are rational; \(M^*(\tau,\kappa)\) is piecewise constant on the finite threshold grid. The fixed-length label bit count is \(\lceil\log_2 M^*(\tau,\kappa)\rceil\).
+
+The current checker solves one fixed \((\tau,\kappa)\) slice through hypergraph coloring. Full Pareto-frontier enumeration is a separate, more expensive extension and is not yet implemented.
