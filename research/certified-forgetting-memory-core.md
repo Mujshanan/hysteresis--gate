@@ -321,3 +321,20 @@ Then
 \]
 
 The target inner set must be verified; approximate set proximity alone does not produce a common future. Injectivity of \(\Theta\) is unnecessary for these one-sided estimates. The theorem is conditional and not yet formalized or applied to a structural model.
+
+
+## 14. Branch-complete lifecycle composition
+
+For each target summary value \(w\), verify the complete source preimage \(P_w=\{h:K_{t+1}(T_th)=w\}\), including all incoming branches. Choose a source retained set \(G_t(w)\) common to \(P_w\), and bound source scope loss by \(\kappa_t+\delta_t^A\) and source response width by \(\tau_t+\delta_t^R\). Require target inner inclusion, outer admissibility coverage error \(\delta_t^{\mathrm{outer}}\), future-map Lipschitz constant \(L_t\), and pairwise response-transfer amplification/error \(A_t,b_t\).
+
+Then
+
+\[
+\kappa_{t+1}\le L_t(\kappa_t+\delta_t^A)+\delta_t^{\mathrm{outer}},
+\qquad
+\tau_{t+1}\le A_t(\tau_t+\delta_t^R)+b_t.
+\]
+
+These bounds account for cross-branch fibre merges; branchwise estimates alone do not. Define \(c_t^A=L_t\delta_t^A+\delta_t^{\mathrm{outer}}\), \(c_t^R=A_t\delta_t^R+b_t\). The scope and response ledgers compose independently by the standard affine recurrence.
+
+An unconditional lifecycle PASS additionally requires every target retained set to be common-admissible and mandatory-future-complete, positive physical tangent margin where required, and validity-domain inclusion. This theorem is conditional and not formally verified or applied to TA.
