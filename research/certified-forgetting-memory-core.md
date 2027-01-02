@@ -356,3 +356,10 @@ Call a region \(U\) \((\tau,\kappa)\)-feasible when it has a compact retained fu
 A finite open cover by feasible regions with order at most \(d+1\) yields a partition-of-unity summary into its nerve. Equal summary values have identical positive-coordinate support; a deterministic cover element in that support supplies the retained future set. If the nerve embeds in \(\mathbb R^q\), composition gives a \(q\)-coordinate summary. Generic PL embedding gives \(q\le2d+1\). This is an upper bound only, not a minimality theorem.
 
 For numerical support uncertainty, include every possible support and recheck the common retained set plus cross-support response/scope bounds; otherwise ABSTAIN/NARROW.
+
+
+## 17. Margin-stratified cover construction
+
+If admissibility changes at a non-clopen threshold, a globally admissibility-homogeneous open cover may not exist even though a safe summary does. Preserve admissibility with a continuous statistic \(g:\mathcal H\to\mathbb R^r\) satisfying equal-\(g\) implies equal admissibility. Combine it with partition-of-unity coordinates \(\varphi\) into a nerve. For each level \(s\) and realized support \(\sigma\), certify the compact region \(H_{s,\sigma}=\{h:g(h)=s,\ \varphi_i(h)=0\text{ outside }\sigma\}\) with a common retained future set, scope bound and response-width bound. If the nerve embeds in \(\mathbb R^d\), the joint summary has \(r+d\) coordinates and is safe.
+
+The retained sets are now parameterized by \(s\); finite implementation requires uniform enclosures or a certified subdivision of the margin domain. This is a sufficient construction, not a minimum-dimension theorem.
