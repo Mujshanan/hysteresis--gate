@@ -259,3 +259,28 @@ Next order:
 4. Specify TA transition branches and cross-branch certificate rules.
 
 No universal sharp characterization for nonlinear history-dependent structures is claimed. No novelty claim is made.
+
+
+## 10. Permitted scope narrowing and exact toy benchmark
+
+For a summary fibre \(H_z\), define the common future core \(C_K(z)=\bigcap_{h\in H_z}\mathcal A(h)\). A narrowed summary must retain every mandatory future in each core, bound response width over the core, and control per-history Hausdorff scope loss \(\kappa(K)=\sup_h d_H(\mathcal A(h),C_K(K(h)))\).
+
+**Correction:** two histories in one fibre satisfy \(d_H(\mathcal A(h_1),\mathcal A(h_2))\le2\kappa(K)\), not \(\kappa(K)\). This is the Hausdorff triangle inequality through the common core. The antipodal dimension obstruction must use \(2\kappa\).
+
+For the unit disk \(x^2+y^2\le1\), futures \(a,b\) at discrete distance one, mandatory future \(a\), admissibility \(\{a\}\) for \(x<0\) and \(\{a,b\}\) for \(x\ge0\), and mandatory response \(\Phi_a(x,y)=y\), the exact result is
+
+\[
+q_{\mathrm{narrow}}^*(\tau,\kappa)=
+\begin{cases}
+2,&\tau<2,\ \kappa<1,\\
+1,&\tau<2,\ \kappa\ge1,\\
+1,&\tau\ge2,\ \kappa<1,\\
+0,&\tau\ge2,\ \kappa\ge1.
+\end{cases}
+\]
+
+Upper summaries are \((x,y)\), \(y\), \(x\), and the constant map. The first-region lower bound follows from Borsuk–Ulam on the boundary circle. This is an exact mathematical toy result, not an engineering benchmark computation.
+
+For finite futures with a discrete metric, Hausdorff scope loss is binary; weighted exclusion is a separate metric. An injective \(L\)-Lipschitz future correspondence with exact admissibility transfer commutes with common-core intersections and yields \(\kappa_{t+1}\le L\kappa_t\). Approximate admissibility correspondence alone requires a separately certified common target inner set.
+
+**Status:** paper-level derivation only; no Lean proof or model-specific computation.
