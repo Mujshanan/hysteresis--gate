@@ -374,3 +374,28 @@ Define the \(\mathbb Z_2\)-index as the least \(n\ge1\) admitting an equivariant
 ## 19. Limitation of feasible open covers
 
 The feasible-open-cover theorem is a sufficient upper construction, not a characterization. In the disk model the identity summary is exactly safe, yet for \(\kappa<1\) no open neighbourhood crossing the admissibility threshold \(x=0\) is itself feasible. Thus the open-cover method can fail even when a safe summary exists. Preserve an admissibility margin \(g\) explicitly and use the margin-stratified construction; failure of the open-cover search is not an impossibility proof.
+
+
+## 20. Minimal checker contract
+
+Each stage carries three separate evidence groups: response-width budget \(\tau_t\), future-scope budget \(\kappa_t\), and physical correspondence evidence (tangent margin, residual/variation, branch and validity inclusion).
+
+For every target summary value \(w\), verify its complete preimage \(P_w\) and a retained set \(G_t(w)\):
+
+\[
+G_t(w)\subseteq\bigcap_{h\in P_w}\mathcal A_t(h),
+\qquad \mathcal F_{\mathrm{must}}\subseteq G_t(w),
+\]
+
+\[
+\sup_{h\in P_w}d_H(\mathcal A_t(h),G_t(w))\le\kappa_t,
+\]
+
+\[
+\sup_{h_1,h_2\in P_w}\sup_{e\in G_t(w)}
+|\Phi_e(h_1)-\Phi_e(h_2)|\le\tau_t.
+\]
+
+Then verify transfer inner/outer admissibility, pairwise response constants and both lifecycle recurrences. Keep physical branch/margin evidence separate from numeric budgets. Store exact model/QoI/future/summary/verifier digests, complete fibre or cover-preimage representation, retained-set decoder, enclosures and branch graph.
+
+Return CERTIFIED only when all applicable obligations pass. Verified separating pairs or domain mismatches are counterexamples; unresolved enclosures, fibres or coverage give ABSTAIN/NARROW. Solver success is not a substitute.
