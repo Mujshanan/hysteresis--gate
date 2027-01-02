@@ -347,3 +347,12 @@ For a finite open cover \(U_i\) of compact history space, take a subordinate par
 A finite nerve of dimension \(d\) admits a PL embedding in \(\mathbb R^{2d+1}\). A checker needs an explicit rational vertex assignment and exact pairwise simplex-intersection checks; the generic existence bound alone is not a replayable witness.
 
 For interval uncertainty \(Z\) in the summary value, compute all possible supports \(\Sigma(Z)\) and use \(G(Z)=\cap_{\sigma\in\Sigma(Z)}G_\sigma\). Recheck mandatory futures, common admissibility, scope and response over the union of possible support regions. If the robust intersection or bounds cannot be certified, ABSTAIN/NARROW. Do not select support using an arbitrary numerical threshold.
+
+
+## 16. Feasible-cover upper theorem
+
+Call a region \(U\) \((\tau,\kappa)\)-feasible when it has a compact retained future set \(G_U\) containing mandatory futures, contained in every \(\mathcal A(h)\) for \(h\in U\), with scope loss at most \(\kappa\) and response width over \(G_U\) at most \(\tau\) for every pair in \(U\).
+
+A finite open cover by feasible regions with order at most \(d+1\) yields a partition-of-unity summary into its nerve. Equal summary values have identical positive-coordinate support; a deterministic cover element in that support supplies the retained future set. If the nerve embeds in \(\mathbb R^q\), composition gives a \(q\)-coordinate summary. Generic PL embedding gives \(q\le2d+1\). This is an upper bound only, not a minimality theorem.
+
+For numerical support uncertainty, include every possible support and recheck the common retained set plus cross-support response/scope bounds; otherwise ABSTAIN/NARROW.
