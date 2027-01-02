@@ -158,5 +158,16 @@ class FiniteMemoryCertificateVerifierTests(unittest.TestCase):
 
 
 
+    def test_restricted_growth_root_does_not_branch_over_unused_labels(self):
+        bad = copy.deepcopy(self.payload)
+        bad["refutation_tree"]["label_symmetry"] = "restricted-growth"
+        bad["refutation_tree"]["children"]["1"] = copy.deepcopy(
+            bad["refutation_tree"]["children"]["0"]
+        )
+        with self.assertRaises(InvalidCertificate):
+            verify(bad)
+
+
+
 if __name__ == "__main__":
     unittest.main()
