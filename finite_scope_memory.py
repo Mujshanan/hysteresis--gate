@@ -46,10 +46,12 @@ class Limits:
     histories: int = 18
     futures: int = 18
     retained_candidates: int = 2_000_000
+    compatibility_checks: int = 10_000_000
     coloring_nodes: int = 2_000_000
 
     def validate(self) -> None:
-        values = (self.histories, self.futures, self.retained_candidates, self.coloring_nodes)
+        values = (self.histories, self.futures, self.retained_candidates,
+                  self.compatibility_checks, self.coloring_nodes)
         if any(not isinstance(v, int) or isinstance(v, bool) or v <= 0 for v in values):
             raise InputError("all search limits must be positive integers")
 
@@ -60,6 +62,15 @@ class BlockCertificate:
     retained_futures: tuple[str, ...]
     scope_loss: Q
     response_width: Q
+
+
+@dataclass(frozen=True)
+class RetainedCompatibility:
+    """Eligible vertices and pairwise response conflicts for one retained set."""
+    retained_futures: tuple[str, ...]
+    eligible_mask: int
+    conflict_masks: tuple[int, ...]
+    scope_by_index: tuple[Q | None, ...]
 
 
 class Problem:
@@ -174,9 +185,64 @@ class Solver:
         if len(problem.futures) > self.limits.futures:
             raise WorkLimitExceeded("future count exceeds exact-search limit")
         self.retained_tests = 0
+        self.compatibility_checks = 0
         self.coloring_nodes = 0
         self.certificates: dict[frozenset[str], BlockCertificate | None] = {}
         self.feasible: dict[frozenset[str], bool] = {frozenset(): True}
+        self.retained_compatibilities: list[RetainedCompatibility] = []
+        self.history_index = {h: i for i, h in enumerate(self.problem.histories)}
+        self.precomputed = False
+
+    def precompute_retained_graphs(self) -> None:
+        """Precompute eligible histories and response-conflict graphs for each retained set."""
+        if self.precomputed:
+            return
+        optional = sorted(set(self.problem.futures) - self.problem.mandatory)
+        n = len(self.problem.histories)
+        for size in range(len(optional), -1, -1):
+            for extra in combinations(optional, size):
+                self.retained_tests += 1
+                if self.retained_tests > self.limits.retained_candidates:
+                    raise WorkLimitExceeded("retained-set precomputation exceeded exact-search limit")
+                retained = frozenset((*self.problem.mandatory, *extra))
+                eligible_mask = 0
+                scope_by_index: list[Q | None] = [None] * n
+                eligible_indices: list[int] = []
+                for i, history in enumerate(self.problem.histories):
+                    if not retained <= self.problem.admissible[history]:
+                        continue
+                    scope = self.problem.scope_loss(history, retained)
+                    if scope <= self.problem.kappa:
+                        eligible_mask |= 1 << i
+                        scope_by_index[i] = scope
+                        eligible_indices.append(i)
+                if not eligible_indices:
+                    continue
+
+                conflicts = [0] * n
+                for pos, i in enumerate(eligible_indices):
+                    h1 = self.problem.histories[i]
+                    for j in eligible_indices[pos + 1:]:
+                        h2 = self.problem.histories[j]
+                        self.compatibility_checks += 1
+                        if self.compatibility_checks > self.limits.compatibility_checks:
+                            raise WorkLimitExceeded(
+                                "retained-set compatibility precomputation exceeded exact-search limit"
+                            )
+                        pair_width = max(
+                            abs(self.problem.responses[h1][e] - self.problem.responses[h2][e])
+                            for e in retained
+                        )
+                        if pair_width > self.problem.tau:
+                            conflicts[i] |= 1 << j
+                            conflicts[j] |= 1 << i
+
+                self.retained_compatibilities.append(
+                    RetainedCompatibility(
+                        tuple(sorted(retained)), eligible_mask, tuple(conflicts), tuple(scope_by_index)
+                    )
+                )
+        self.precomputed = True
 
     def block_certificate(
         self, histories: tuple[str, ...] | frozenset[str]
@@ -187,37 +253,29 @@ class Solver:
             return self.certificates[key]
         if not ordered:
             return None
+        if not self.precomputed:
+            self.precompute_retained_graphs()
 
-        common = set(self.problem.futures)
-        for history in ordered:
-            common.intersection_update(self.problem.admissible[history])
-        if not self.problem.mandatory <= common:
-            self.certificates[key] = None
-            return None
-
-        optional = sorted(common - self.problem.mandatory)
-        # Exhaustively search all retained sets. Prefer larger sets deterministically.
-        for size in range(len(optional), -1, -1):
-            for extra in combinations(optional, size):
-                self.retained_tests += 1
-                if self.retained_tests > self.limits.retained_candidates:
-                    raise WorkLimitExceeded("retained-set enumeration exceeded exact-search limit")
-                retained = frozenset((*self.problem.mandatory, *extra))
-                scope = max(self.problem.scope_loss(h, retained) for h in ordered)
-                if scope > self.problem.kappa:
-                    continue
-                width = self.problem.response_width(ordered, retained)
-                if width <= self.problem.tau:
-                    certificate = BlockCertificate(
-                        ordered, tuple(sorted(retained)), scope, width
-                    )
-                    self.certificates[key] = certificate
-                    return certificate
+        block_mask = sum(1 << self.history_index[h] for h in ordered)
+        for graph in self.retained_compatibilities:
+            if block_mask & graph.eligible_mask != block_mask:
+                continue
+            if any(graph.conflict_masks[self.history_index[h]] & block_mask for h in ordered):
+                continue
+            scope = max(graph.scope_by_index[self.history_index[h]] for h in ordered)
+            retained = frozenset(graph.retained_futures)
+            width = self.problem.response_width(ordered, retained)
+            certificate = BlockCertificate(
+                ordered, graph.retained_futures, scope, width
+            )
+            self.certificates[key] = certificate
+            return certificate
 
         self.certificates[key] = None
         return None
 
     def enumerate_blocks(self) -> None:
+        self.precompute_retained_graphs()
         ids = self.problem.histories
         self.feasible = {frozenset(): True}
         for size in range(1, len(ids) + 1):
@@ -329,6 +387,8 @@ class Solver:
             "minimal_forbidden_hyperedges": [list(edge) for edge in forbidden],
             "exact_search": {
                 "retained_candidates_tested": self.retained_tests,
+                "compatibility_checks": self.compatibility_checks,
+                "retained_graphs_precomputed": len(self.retained_compatibilities),
                 "coloring_nodes": self.coloring_nodes,
                 "history_count": len(self.problem.histories),
                 "future_count": len(self.problem.futures),
@@ -337,6 +397,7 @@ class Solver:
                 "histories": self.limits.histories,
                 "futures": self.limits.futures,
                 "retained_candidates": self.limits.retained_candidates,
+                "compatibility_checks": self.limits.compatibility_checks,
                 "coloring_nodes": self.limits.coloring_nodes,
             },
         }
@@ -348,12 +409,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-histories", type=int, default=18)
     parser.add_argument("--max-futures", type=int, default=18)
     parser.add_argument("--max-retained-candidates", type=int, default=2_000_000)
+    parser.add_argument("--max-compatibility-checks", type=int, default=10_000_000)
     parser.add_argument("--max-coloring-nodes", type=int, default=2_000_000)
     args = parser.parse_args(argv)
     limits = Limits(
         args.max_histories,
         args.max_futures,
         args.max_retained_candidates,
+        args.max_compatibility_checks,
         args.max_coloring_nodes,
     )
     try:
