@@ -155,16 +155,18 @@ class FiniteMemoryCertificateVerifierTests(unittest.TestCase):
     def test_candidate_limit_is_checked_before_rejection_indexing(self):
         bad = copy.deepcopy(self.payload)
         leaf = bad["refutation_tree"]["children"]["0"]["children"]["0"]["children"]["0"]
-        # The block has one optional common future, hence two retained-set candidates.
+        # Restrict to h1,h2: their common set is {m,a}, hence two candidates.
+        leaf["block"] = ["h1", "h2"]
         leaf["rejections"] = [{"not": "a rejection row"}]
         with self.assertRaises(WorkLimitExceeded):
             verify(bad, max_candidates=1)
 
     def test_total_candidate_budget_is_checked_before_processing_leaf(self):
         bad = copy.deepcopy(self.payload)
-        # The single leaf needs one candidate. A zero remaining budget must abstain
-        # before malformed rejection rows are inspected.
+        # Restrict to h1,h2: their common set {m,a} gives two candidates,
+        # exceeding the positive aggregate budget of one before row inspection.
         leaf = bad["refutation_tree"]["children"]["0"]["children"]["0"]["children"]["0"]
+        leaf["block"] = ["h1", "h2"]
         leaf["rejections"] = [{"malformed": True}]
         with self.assertRaises(WorkLimitExceeded):
             verify(bad, max_total_candidates=1)
