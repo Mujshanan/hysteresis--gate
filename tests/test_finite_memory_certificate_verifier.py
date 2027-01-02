@@ -138,6 +138,36 @@ class FiniteMemoryCertificateVerifierTests(unittest.TestCase):
 
 
 
+    def test_candidate_limit_is_checked_before_rejection_indexing(self):
+        bad = copy.deepcopy(self.payload)
+        leaf = bad["refutation_tree"]["children"]["0"]["children"]["0"]["children"]["0"]
+        # The block has one optional common future, hence two retained-set candidates.
+        leaf["rejections"] = [{"not": "a rejection row"}]
+        with self.assertRaises(WorkLimitExceeded):
+            verify(bad, max_candidates=1)
+
+    def test_total_candidate_budget_is_checked_before_processing_next_leaf(self):
+        bad = copy.deepcopy(self.payload)
+        # The single leaf needs one candidate. A zero remaining budget must abstain
+        # before malformed rejection rows are inspected.
+        leaf = bad["refutation_tree"]["children"]["0"]["children"]["0"]["children"]["0"]
+        leaf["rejections"] = [{"malformed": True}]
+        with self.assertRaises(WorkLimitExceeded):
+            verify(bad, max_total_candidates=0)
+
+    def test_candidate_iterator_covers_exact_power_set_without_duplicates(self):
+        from verify_finite_memory_certificate import Instance
+
+        instance = Instance(self.payload["problem"])
+        block = ("h1", "h2")
+        candidates = list(instance.iter_candidates(block))
+        self.assertEqual(len(candidates), instance.candidate_count(block))
+        self.assertEqual(len(candidates), len(set(candidates)))
+        self.assertEqual(
+            {frozenset(("m",)), frozenset(("m", "a"))},
+            set(candidates),
+        )
+
     def test_unhashable_mandatory_identifier_rejected_cleanly(self):
         bad = copy.deepcopy(self.payload)
         bad["problem"]["mandatory_futures"] = [["m"]]
