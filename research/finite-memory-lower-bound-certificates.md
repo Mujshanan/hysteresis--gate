@@ -119,3 +119,7 @@ Regression tests:
 - verify the M=1 base case emits no zero-label tree.
 
 The generated tree may be exponential. The verifier remains the proof boundary. The generator has been added to the repository, but its new tests await the next Actions run.
+
+### Generator test replay
+
+On current head `abadae55db678974f934b0e4ed8cf3675587e013`, workflow run `53265396998` has passed `python-tests`, `regime-event-certification`, and `event-derivative-certification`; `krawczyk-certification` remains in progress. The Python job reports **57 repository-wide tests passed**, including all four new generator tests. The earlier code head `e8e63ee59a59f16721948883c5705690411c9de3` passed all four jobs, including Krawczyk certification.
