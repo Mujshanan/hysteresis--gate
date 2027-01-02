@@ -1,0 +1,173 @@
+import copy
+import json
+import unittest
+from pathlib import Path
+
+from verify_finite_memory_certificate import InvalidCertificate, WorkLimitExceeded, verify
+
+
+FIXTURE = Path(__file__).parents[1] / "examples" / "three_history_optimality_certificate.json"
+
+
+class FiniteMemoryCertificateVerifierTests(unittest.TestCase):
+    def setUp(self):
+        self.payload = json.loads(FIXTURE.read_text(encoding="utf-8"))
+
+    def test_three_history_optimality_certificate_verifies(self):
+        result = verify(self.payload)
+        self.assertEqual(result["status"], "VERIFIED")
+        self.assertEqual(result["minimum_labels"], 2)
+        self.assertEqual(result["refutation_tree_nodes"], 4)
+
+    def test_missing_label_branch_rejected(self):
+        bad = copy.deepcopy(self.payload)
+        del bad["refutation_tree"]["children"]["0"]["children"]["0"]["children"]["0"]
+        with self.assertRaises(InvalidCertificate):
+            verify(bad)
+
+    def test_missing_retained_set_rejection_rejected(self):
+        bad = copy.deepcopy(self.payload)
+        leaf = bad["refutation_tree"]["children"]["0"]["children"]["0"]["children"]["0"]
+        leaf["rejections"] = []
+        with self.assertRaises(InvalidCertificate):
+            verify(bad)
+
+    def test_false_scope_inequality_rejected(self):
+        bad = copy.deepcopy(self.payload)
+        leaf = bad["refutation_tree"]["children"]["0"]["children"]["0"]["children"]["0"]
+        bad["problem"]["kappa"] = "2"
+        with self.assertRaises(InvalidCertificate):
+            verify(bad)
+
+    def test_wrong_branch_order_rejected(self):
+        bad = copy.deepcopy(self.payload)
+        bad["refutation_tree"]["history"] = "h2"
+        with self.assertRaises(InvalidCertificate):
+            verify(bad)
+
+    def test_upper_bound_partition_must_cover_histories(self):
+        bad = copy.deepcopy(self.payload)
+        bad["upper_bound"]["blocks"][1]["histories"] = []
+        with self.assertRaises(InvalidCertificate):
+            verify(bad)
+
+    def test_one_label_base_case_needs_no_zero_label_tree(self):
+        one = {
+            "problem": {
+                "history_ids": ["h"], "future_ids": ["m"], "mandatory_futures": ["m"],
+                "admissible": {"h": ["m"]}, "responses": {"h": {"m": "0"}},
+                "future_distance": [["0"]], "tau": "0", "kappa": "0"
+            },
+            "upper_bound": {"blocks": [{"histories": ["h"], "retained_futures": ["m"]}]}
+        }
+        self.assertEqual(verify(one)["minimum_labels"], 1)
+        one["refutation_tree"] = {"type": "branch", "history": "h", "children": {}}
+        with self.assertRaises(InvalidCertificate):
+            verify(one)
+
+    def test_tree_verification_limit_abstains(self):
+        with self.assertRaises(WorkLimitExceeded):
+            verify(self.payload, max_nodes=1)
+
+    def test_float_rejected(self):
+        bad = copy.deepcopy(self.payload)
+        bad["problem"]["tau"] = 0.0
+        with self.assertRaises(InvalidCertificate):
+            verify(bad)
+
+
+    def test_total_candidate_limit_counts_across_all_refutation_leaves(self):
+        problem = {
+            "history_ids": ["h1", "h2", "h3"],
+            "future_ids": ["m"],
+            "mandatory_futures": ["m"],
+            "admissible": {h: ["m"] for h in ("h1", "h2", "h3")},
+            "responses": {"h1": {"m": "0"}, "h2": {"m": "2"}, "h3": {"m": "4"}},
+            "future_distance": [["0"]],
+            "tau": "1",
+            "kappa": "0",
+        }
+
+        def leaf(h1, h2):
+            return {
+                "type": "infeasible",
+                "block": [h1, h2],
+                "rejections": [{
+                    "retained_futures": ["m"], "kind": "response",
+                    "future": "m", "history_1": h1, "history_2": h2,
+                }],
+            }
+
+        tree = {
+            "type": "branch", "history": "h1",
+            "children": {
+                "0": {
+                    "type": "branch", "history": "h2",
+                    "children": {
+                        "0": leaf("h1", "h2"),
+                        "1": {
+                            "type": "branch", "history": "h3",
+                            "children": {"0": leaf("h1", "h3"), "1": leaf("h2", "h3")},
+                        },
+                    },
+                },
+                "1": {
+                    "type": "branch", "history": "h2",
+                    "children": {
+                        "0": {
+                            "type": "branch", "history": "h3",
+                            "children": {"0": leaf("h2", "h3"), "1": leaf("h1", "h3")},
+                        },
+                        "1": leaf("h1", "h2"),
+                    },
+                },
+            },
+        }
+        payload = {
+            "problem": problem,
+            "upper_bound": {"blocks": [
+                {"histories": [h], "retained_futures": ["m"]}
+                for h in ("h1", "h2", "h3")
+            ]},
+            "refutation_tree": tree,
+        }
+        result = verify(payload)
+        self.assertEqual(result["refutation_candidate_records"], 6)
+        with self.assertRaises(WorkLimitExceeded):
+            verify(payload, max_total_candidates=5)
+
+
+
+    def test_unhashable_mandatory_identifier_rejected_cleanly(self):
+        bad = copy.deepcopy(self.payload)
+        bad["problem"]["mandatory_futures"] = [["m"]]
+        with self.assertRaises(InvalidCertificate):
+            verify(bad)
+
+    def test_unhashable_admissible_identifier_rejected_cleanly(self):
+        bad = copy.deepcopy(self.payload)
+        bad["problem"]["admissible"]["h1"] = [["m"]]
+        with self.assertRaises(InvalidCertificate):
+            verify(bad)
+
+    def test_unhashable_upper_history_identifier_rejected_cleanly(self):
+        bad = copy.deepcopy(self.payload)
+        bad["upper_bound"]["blocks"][0]["histories"] = [["h1"], "h2"]
+        with self.assertRaises(InvalidCertificate):
+            verify(bad)
+
+
+
+    def test_restricted_growth_root_does_not_branch_over_unused_labels(self):
+        bad = copy.deepcopy(self.payload)
+        bad["refutation_tree"]["label_symmetry"] = "restricted-growth"
+        bad["refutation_tree"]["children"]["1"] = copy.deepcopy(
+            bad["refutation_tree"]["children"]["0"]
+        )
+        with self.assertRaises(InvalidCertificate):
+            verify(bad)
+
+
+
+if __name__ == "__main__":
+    unittest.main()
